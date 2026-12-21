@@ -22,12 +22,13 @@ GitHub shows the site's address on that page once it's live.
 
 ## 3. Install it on iPhone
 
-1. Open the address in Safari and tap your name.
+1. Open the address (or your personal link) in Safari.
 2. Tap Share > **Add to Home Screen** > Add.
 3. Open it from the new icon. It may ask who you are once more.
 
 ## Changing things
 
-- **When week 1 starts:** `START` near the top of the script in `index.html`. It must be a Monday.
+- **When week 1 starts:** pick a Monday on the Manage tab. Until then the site runs in practice mode.
+- **Personal links:** copy them from the Manage tab. `?me=navya` opens the site as Navya. Adding a housemate also needs a `manifest-name.webmanifest` file.
 - **Chores and guides:** the `J`, `BATH`, `G` and `H` lists in `index.html`.
-- **Who sees the WhatsApp tab:** `ADMIN` in `index.html`.
+- **Who sees the Manage tab:** `ADMIN` in `index.html`.

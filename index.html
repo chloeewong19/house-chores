@@ -11,7 +11,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+// A personal link (?me=navya) skips the name screen. The matching manifest makes the Home Screen icon open as that person.
+window.startAs=(()=>{const names=["navya","chloe","emily","alea","tiara","ridz"];let m=new URLSearchParams(location.search).get("me");
+try{if(names.includes(m))localStorage.setItem("chore-me",m);else m=localStorage.getItem("chore-me")}catch{}
+return names.includes(m)?m:null})();
+window.iconFor=m=>{let l=document.querySelector("link[rel=manifest]");if(!l){l=document.createElement("link");l.rel="manifest";document.head.append(l)}l.href=m?"manifest-"+m+".webmanifest":"manifest.webmanifest"};
+iconFor(startAs);
+</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
@@ -82,6 +89,7 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-w
 .box svg{width:16px}.daily .box{width:38px}
 .hb{color:light-dark(#2f6fb3,#8fbdee);font-size:15px;padding:4px 6px;margin:-4px 0}.hb:hover{text-decoration:underline}.off{padding:10px 0;border-top:1px solid var(--line)}.goal{padding:0 0 14px;line-height:1.4}.how{display:block;margin-top:2px;line-height:1.35}
 .swap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+#pre{background:var(--fill);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px}#pre:empty{display:none}
 #miss{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px}#miss b{font-weight:600}#miss:empty{display:none}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row>div{flex:1;line-height:1.3}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts .btn{flex:1 1 auto}
@@ -89,7 +97,7 @@ summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-w
 @media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.daily .boxes{width:100%;justify-content:space-between;margin:0 -4px}.daily>div:first-child{flex-basis:100%}#tabs button{font-size:13px}.in,summary{padding-left:14px;padding-right:14px}}
 </style>
-<section id="v-week"><div id="miss"></div><div class="cols"><div id="jobs"></div><div class="side"><div class="card" id="trash"></div><div class="card" id="dish"></div><div class="card" id="fridge"></div><div class="card" id="group"></div></div></div></section>
+<section id="v-week"><div id="pre"></div><div id="miss"></div><div class="cols"><div id="jobs"></div><div class="side"><div class="card" id="trash"></div><div class="card" id="dish"></div><div class="card" id="fridge"></div><div class="card" id="group"></div></div></div></section>
 
 <style>
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:500;color:var(--soft);font-size:14px;white-space:nowrap}th,td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border:0}td:first-child{white-space:nowrap}td .av{margin-right:10px}
@@ -114,7 +122,7 @@ td.now{font-weight:600}.crew{display:block;font-size:13px;color:var(--soft);font
 ol{margin:10px 0 0;padding-left:20px}ol li{padding:4px 0}
 @media(max-width:800px){#v-chat .cols{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="v-chat" hidden><div class="cols"><div class="card"><h2>WhatsApp message</h2><div id="kind"></div><p id="msg"></p><div class="acts"><a class="btn go" id="wa" target="_blank" rel="noopener">Open in WhatsApp</a><button class="btn" id="copy">Copy</button></div></div>
+<section id="v-chat" hidden><div class="cols" style="margin-bottom:16px"><div class="card" id="links"></div><div class="card" id="startcard"></div></div><div class="cols"><div class="card"><h2>WhatsApp message</h2><div id="kind"></div><p id="msg"></p><div class="acts"><a class="btn go" id="wa" target="_blank" rel="noopener">Open in WhatsApp</a><button class="btn" id="copy">Copy</button></div></div>
 <div class="card"><h2>Schedule it to send itself</h2><ol><li>Open the message in WhatsApp and pick your group chat.</li><li>Press and hold the send button.</li><li>Choose Monday morning.</li></ol><p class="soft" style="margin-top:12px">WhatsApp can schedule up to 14 days ahead, so you can line up this week and next week in one go.</p></div></div></section>
 </main>
 <script>
@@ -124,8 +132,9 @@ window.house=(()=>{let ok;const p=new Promise(r=>ok=r);return{ok,use:async n=>{c
 <script type="module" src="firebase.js"></script>
 <script>
 {
-// Week 1 starts on this Monday. Change it to restart the rotation. ADMIN also sees the WhatsApp tab.
-const START='2026-12-21',ADMIN='chloe',LINK=location.origin+location.pathname.replace(/index\.html$/,''),YES=4,EVERY=3;
+// The start date is set in the app, on the Manage tab, which only ADMIN sees. Until then everything runs in a practice week that never counts.
+const TRIAL='2000-01-03';let START=TRIAL;
+const ADMIN='chloe',LINK=location.origin+location.pathname.replace(/index\.html$/,''),YES=4,EVERY=3;
 const P=[{id:'navya',n:'Navya',up:1},{id:'chloe',n:'Chloe',up:0},{id:'emily',n:'Emily',up:1},{id:'alea',n:'Alea',up:0},{id:'tiara',n:'Tiara',up:1},{id:'ridz',n:'Ridz',up:0}];
 // Each task is [label, times a week (.5 is every 2 weeks), what done looks like, its how-to guide]. Slots 0 and 3 always hold one person from each floor.
 const BATH=[['Clean toilet',1,'Bowl, under the rim, seat, handle and base.','toilet'],['Wipe sink and mirror',1,'No toothpaste, hair or water spots.','bsink'],['Scrub bathtub',.5,'Tub, walls and taps, with no ring or soap film.','tub'],['Sweep up hair and empty bin',1,'Clear floor and drain, with a new bin bag in.','bfloor'],['Mop floor',.5,'Sweep first, then mop to the door.','mop']];
@@ -162,15 +171,16 @@ const due=s=>J[s].t.some(t=>t[1]===7)?'Tick daily tasks each day. They turn red 
 // Taking the trash out is shared by everyone. The two lightest jobs also wheel the bins.
 const CREW=[[5,'Wheels bins out','out'],[1,'Wheels bins in','in']];
 const G=['Take out and wash the fridge shelves','Clean the oven and cupboard fronts','Vacuum under the sofa and cushions','Mop the kitchen and living room','Scrub shower tiles in both bathrooms','Wipe doors, switches and stairs'];
-const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],TABS=[['week','This week'],['how','How to'],['plan','Rotation'],['fair','Fairness'],['chat','WhatsApp']];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],TABS=[['week','This week'],['how','How to'],['plan','Rotation'],['fair','Fairness'],['chat','Manage']];
 const $=i=>document.getElementById(i),by=id=>P.find(p=>p.id===id),mod=(a,b)=>((a%b)+b)%b,DAY=864e5;
 const utc=s=>{const[y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)};
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
-const cur=()=>Math.max(0,Math.floor((today()-utc(START))/DAY/7)),at=w=>utc(START)+w*7*DAY,key=w=>new Date(at(w)).toISOString().slice(0,10),idx=k=>Math.round((utc(k)-utc(START))/DAY/7);
-const di=w=>Math.floor((today()-at(w))/DAY); // 0 is Monday; above 6 means the week is over
-const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),range=w=>fmt(at(w))+' to '+fmt(at(w)+6*DAY);
+const live=()=>START!==TRIAL,early=()=>live()&&today()<at(0);
+const cur=()=>!live()?0:Math.max(0,Math.floor((today()-utc(START))/DAY/7)),at=w=>utc(START)+w*7*DAY,key=w=>new Date(at(w)).toISOString().slice(0,10),idx=k=>Math.round((utc(k)-utc(START))/DAY/7);
+const di=w=>!live()?-1:Math.floor((today()-at(w))/DAY); // 0 is Monday; above 6 means the week is over
+const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),range=w=>live()?fmt(at(w))+' to '+fmt(at(w)+6*DAY):'Week '+(w+1),wk=w=>live()?'the week of '+fmt(at(w)):'week '+(w+1);
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-let view=cur(),me=by(store('chore-me'))?.id||null,tab=TABS.some(t=>t[0]===store('chore-tab'))?store('chore-tab'):'week',kind=0,db=null,ready=false,canWrite=true,open=new Set(),pickup=null;
+let view=cur(),me=by(startAs)?.id||null,tab=TABS.some(t=>t[0]===store('chore-tab'))?store('chore-tab'):'week',kind=0,db=null,ready=false,canWrite=true,open=new Set(),pickup=null;
 const D={ticks:{},swaps:{},trash:{},votes:{},group:{},settings:{}},chain={};
 
 const base=w=>J.map((_,s)=>P[mod(s-w,6)].id);
@@ -207,20 +217,22 @@ const box=(id,label,w,txt,miss,lock)=>`<button class="box ${w?'on '+w.id:miss?'m
 let dirty=false;
 function render(){
  if(document.activeElement?.tagName==='SELECT'){dirty=true;return}dirty=false;
- const f=document.activeElement?.id,w=view,c=cur(),o=order(w),lock=!db||!ready||!canWrite,tl=lock||w>c;
- $('dates').textContent=range(w);$('when').textContent=w===c?(today()<at(0)?'Starts tomorrow'.replace('tomorrow',at(0)-today()===DAY?'tomorrow':fmt(at(0))):'This week'):w===c+1?'Next week':w===c-1?'Last week':'Week '+(w+1);$('prev').disabled=w<=0;
+ const f=document.activeElement?.id,w=view,c=cur(),o=order(w),lock=!db||!ready||!canWrite,tl=lock||w>c||early();
+ $('dates').textContent=range(w);$('when').textContent=!live()?'Not started yet':w===c?(early()?'Starts '+fmt(at(0)):'This week'):w===c+1?'Next week':w===c-1?'Last week':'Week '+(w+1);$('prev').disabled=w<=0;
  put('pick',P.map(p=>`<button class="${p.id}" id="me-${p.id}">${av(p)}${p.n}</button>`).join(''));
  $('gate').hidden=!!me;document.querySelector('main').inert=!me;if(!me)return;
  const I=by(me);put('you',`${av(I)}<b>${I.n}</b><button id="switch">Not you?</button>`);
  const tabs=TABS.filter(([k])=>k!=='chat'||me===ADMIN);if(!tabs.some(([k])=>k===tab))tab='week';
  put('tabs',tabs.map(([k,n])=>`<button role="tab" id="tab-${k}" aria-selected="${k===tab}">${n}</button>`).join(''));
  TABS.forEach(([k])=>$('v-'+k).hidden=k!==tab);
+ const adm=me===ADMIN?' Set the start date in Manage.':'';
+ put('pre',!live()?"<b>Chores haven't started yet.</b> Have a look around and try the buttons. Nothing you tick now will count."+adm:early()?`<b>Chores start on Monday, ${fmt(at(0))}.</b> You can tick things off from then.`:'');
  const sl=slack(w);
  put('miss',sl[me]?`<b>You're behind</b><span>${sl[me].join(', ')}</span>`:'');
  const b0=base(w),list=o.map((id,s)=>[id,s]).filter(x=>x[0]===me);
  put('jobs',list.map(([id,s])=>{const p=by(id),t=tally(w,s);return `<details id="d${s}" class="${id}" ${id===me!==open.has(w+'_'+s)?'open':''}><summary>${av(p)}<span><b>${job(w,s)}</b><span class="soft">${w===c?'Your job this week':'Your job that week'}</span></span><span class="st">${t.m?`<span class="tag bad">${t.m} missed</span>`:t.d===t.all?'<span class="tag p">Done</span>':t.d+' of '+t.all}</span></summary><div class="in"><div class="goal"><p>${J[s].g}</p><p class="soft">${due(s)}</p></div>`+
   J[s].t.map(([l,n,h,gid],i)=>!altOn(n,w)?'':`<div class="task ${n===7?'daily':''}"><div>${l} <span class="tag">${FREQ(n)}</span><span class="soft how">${h} <button class="hb" id="how-${gid}-${s}${i}" aria-label="How to: ${l}">How to</button></span></div><div class="boxes">${Array.from({length:Math.ceil(n)},(_,b)=>box(`t${s}_${i}_${b}`,l+(n===7?', '+DAYS[b]:n===2?`, time ${b+1}`:''),who(w,s,i,b),n===7?DAYS[b][0]:n===2?b+1:'',late(w,n,b)&&ready,tl)).join('')}</div></div>`).join('')+
-  `${s%3===0&&w%2?`<p class="soft off">No bathtub or mopping this week. They're next due the week of ${fmt(at(w+1))}.</p>`:''}<div class="swap"><select id="swap${s}" aria-label="Swap ${p.n}'s job" ${lock?'disabled':''}><option value="">Swap this week with…</option>${o.map((x,r)=>r===s?'':`<option value="${r}">${by(x).n}, ${job(w,r).toLowerCase()}</option>`).join('')}</select>${b0[s]!==id?`<span class="soft">Swapped from ${by(b0[s]).n}</span><button class="btn" id="undo${s}" ${lock?'disabled':''}>Undo swaps</button>`:''}</div></div></details>`}).join(''));
+  `${s%3===0&&w%2?`<p class="soft off">No bathtub or mopping this week. They're next due ${wk(w+1)}.</p>`:''}<div class="swap"><select id="swap${s}" aria-label="Swap ${p.n}'s job" ${lock?'disabled':''}><option value="">Swap this week with…</option>${o.map((x,r)=>r===s?'':`<option value="${r}">${by(x).n}, ${job(w,r).toLowerCase()}</option>`).join('')}</select>${b0[s]!==id?`<span class="soft">Swapped from ${by(b0[s]).n}</span><button class="btn" id="undo${s}" ${lock?'disabled':''}>Undo swaps</button>`:''}</div></div></details>`}).join(''));
  const rs=runs(w),n=id=>rs.filter(([,r])=>r.by===id).length,ls=[...rs].sort((a,b)=>b[1].at-a[1].at)[0]?.[1],up=[...P].sort((a,b)=>lastRun(a.id)-lastRun(b.id))[0];
  put('trash',`<div class="head"><h2>Trash</h2>${w===c&&ready&&Object.values(D.trash).some(r=>!r.kind)?`<span class="tag p ${up.id}">Next up: ${up.n}</span>`:''}</div><p class="soft">Everyone shares this. When it's full, take it out and put a new bag in. Everyone should do it at least once every two weeks. <button class="hb" id="how-trash-9">How to</button></p><div class="votes">${P.map(p=>{const x=n(p.id);return `<span class="${x?'':'none'}">${av(p)}${x?x+(x===1?' run':' runs'):ready&&noRun(w,p.id)?'<b style="color:var(--bad);font-weight:500">None</b>':'–'}</span>`}).join('')}</div>${ls?`<p class="soft" style="margin-top:12px">Last out: ${by(ls.by).n}, ${new Date(ls.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}</p>`:''}<div class="acts"><button class="btn go" id="run" ${tl||w<c?'disabled':''}>I took the trash out</button>${me&&n(me)&&w===c?`<button class="btn" id="unrun" ${lock?'disabled':''}>Undo</button>`:''}</div>
   ${CREW.some(([s])=>o[s]===me)?'<p style="margin:18px 0 8px;font-weight:600">You also wheel the bins</p>':'<div style="height:14px"></div>'}`+
@@ -233,17 +245,20 @@ function render(){
  const g=gon(w),y=yes(w),l=last(w),mine=me?vote(w,me):undefined;
  put('group',`<div class="head"><h2>Group clean</h2>${gdone(w)?'<span class="tag p emily">Done</span>':g?'<span class="tag p chloe">On this week</span>':''}</div>`+
   (g||gdone(w)?`<p class="soft">${g==='voted'?y+' of 6 voted yes. ':g==='due'?(l<0?'It is due by week 3. ':'It has been '+(w-l)+' weeks since the last one. '):''}${gdone(w)?'All six jobs are done.':'Everyone takes one job.'}</p><div style="margin-top:10px">${G.map((x,i)=>{const p=P[mod(i-w,6)];return `<div class="row">${av(p)}<div>${x}<br><span class="soft">${p.n}</span></div>${box('g'+i,x,gd(w,i),'',false,tl)}</div>`}).join('')}</div>`
-  :`<p class="soft">Does the house need one this week? ${YES} yes votes and it's on. Otherwise the next one is the week of ${fmt(at(l+EVERY))}.</p>`)+
+  :`<p class="soft">Does the house need one this week? ${YES} yes votes and it's on. Otherwise the next one is ${wk(l+EVERY)}.</p>`)+
   (g==='due'||gdone(w)?'':`<div class="votes">${P.map(p=>{const v=vote(w,p.id);return `<span class="${v===undefined?'none':''}">${av(p)}${v===undefined?'–':v?'Yes':'No'}</span>`}).join('')}</div><div class="acts"><button class="btn ${mine===true?'go':''}" id="yes" aria-pressed="${mine===true}" ${tl||w<c?'disabled':''}>Yes, we need one</button><button class="btn ${mine===false?'go':''}" id="no" aria-pressed="${mine===false}" ${tl||w<c?'disabled':''}>Not this week</button></div>`));
  put('guide',H.map(([a,l])=>`<div><h2>${a}</h2><div class="list">${l.map(([id,n,f,t,need,st])=>`<details id="h-${id}"><summary><span><b>${n}</b><span class="soft">About ${t}</span></span><span class="tag">${f}</span></summary><div class="in"><p class="soft need">You need: ${need.toLowerCase()==='nothing'?'nothing':need[0].toLowerCase()+need.slice(1)}</p><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`).join('')}</div></div>`).join(''));
  const W=[0,1,2,3,4,5].map(i=>w+i);
- put('plan',`<table><thead><tr><th>Week</th><th>Your job</th><th>Also</th></tr></thead><tbody>${W.map(x=>{const s=order(x).indexOf(me),k=CREW.find(z=>z[0]===s);return `<tr><td class="${x===c?'now':''}">${x===c?'This week':range(x)}</td><td class="${x===c?'now':''}">${job(x,s)}</td><td class="soft">${k?'Wheel bins '+k[2]:''}</td></tr>`}).join('')}</tbody></table>`);
+ put('plan',`<table><thead><tr><th>Week</th><th>Your job</th><th>Also</th></tr></thead><tbody>${W.map(x=>{const s=order(x).indexOf(me),k=CREW.find(z=>z[0]===s);return `<tr><td class="${x===c?'now':''}">${x===c&&live()?'This week':range(x)}</td><td class="${x===c?'now':''}">${job(x,s)}</td><td class="soft">${k?'Wheel bins '+k[2]:''}</td></tr>`}).join('')}</tbody></table>`);
  const fr=(n,x)=>[...new Set(J.flatMap(j=>j.t.filter(t=>t[1]===n).map(t=>t[0])))].concat(x);
  put('freq',[['Every day',fr(7,['Run and unload the dishwasher (everyone)','Take the trash out when full (everyone)'])],['Twice a week',fr(2,[])],['Once a week',fr(1,['Clear out and wipe the fridge (everyone)','Wheel bins out and in'])],['Every 2 weeks',fr(.5,[])],['Group clean, every 2 to 3 weeks',G]].map(([h,a])=>`<div><h2>${h}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''));
  const F=P.map(p=>({p,d:0,r:0,w:0,m:0})),z=id=>F.find(q=>q.p.id===id);
  for(let x=Math.max(0,c-5);x<=c;x++){const q=order(x);q.forEach((id,s)=>{each(x,s,(i,b)=>{const v=who(x,s,i,b);if(v)z(v.id).d++});if(ready)z(id).m+=tally(x,s).m});['out','in'].forEach(k=>{const v=wheel(x,k);if(v)z(v.id).d++});G.forEach((_,i)=>{const v=gd(x,i);if(v)z(v.id).d++});P.forEach(p=>{if(fr1(x,p.id))z(p.id).d++;else if(ready&&di(x)>6)z(p.id).m++});runs(x).forEach(([,r])=>z(r.by).r++);dish(x).forEach(([,r])=>z(r.by).w++)}
  const top=Math.max(1,...F.map(q=>q.d));
  put('fair',`<table><thead><tr><th>Person</th><th colspan="2">Chores done</th><th>Trash runs</th><th>Dishwasher</th><th>Missed</th></tr></thead><tbody>${F.sort((a,b)=>b.d-a.d).map(q=>`<tr class="${q.p.id}"><td>${av(q.p)}${q.p.n}</td><td style="width:40%"><div class="bar"><i style="width:${q.d/top*100}%"></i></div></td><td>${q.d}</td><td class="n">${q.r}</td><td class="n">${q.w}</td><td class="n">${q.m?`<span class="tag bad">${q.m}</span>`:0}</td></tr>`).join('')}</tbody></table>`);
+ put('links',`<h2>Personal links</h2><p class="soft">Send each person their own. It opens straight to their chores, with nothing to sign in to.</p><div style="margin-top:10px">${P.map(p=>`<div class="row">${av(p)}<div>${p.n}</div><button class="btn" id="cp-${p.id}" aria-label="Copy ${p.n}'s link">Copy link</button></div>`).join('')}</div>`);
+ const d0=new Date(today()).getUTCDay(),m0=today()+mod(1-d0,7)*DAY,iso=t=>new Date(t).toISOString().slice(0,10),mons=Array.from({length:16},(_,i)=>iso(m0+i*7*DAY));if(live()&&!mons.includes(START))mons.unshift(START);
+ put('startcard',`<h2>Start date</h2><p class="soft">Week 1 begins on this Monday. Changing it later restarts the rotation and hides earlier ticks.</p><div style="margin-top:12px"><select id="start" aria-label="Start date" ${lock?'disabled':''}><option value="">Not started</option>${mons.map(x=>`<option value="${x}" ${x===START?'selected':''}>Monday, ${fmt(utc(x))}</option>`).join('')}</select></div>`);
  put('kind',['This week','Next week','Nudge now'].map((x,i)=>`<button id="k${i}" aria-pressed="${i===kind}">${x}</button>`).join(''));
  const m=text(kind);$('msg').textContent=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m);
  if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true});
@@ -257,14 +272,15 @@ function text(k){
 const save=(p,fn)=>chain[p]=(chain[p]||Promise.resolve()).then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.')});
 const VIEW='Saving was refused. Check the database rules.';
 const tick=(id,k)=>{const old=D.ticks[id],v=by(old?.t?.[k])?null:me;save('ticks/'+id,()=>D.ticks[id]?db.doc('ticks/'+id).update({t:{[k]:v}}):db.doc('ticks/'+id).set({week:key(view),t:{[k]:v}}))};
-$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.id.slice(3);open.clear();view=cur();store('chore-me',me);if(ready&&canWrite)say('');render();scrollTo(0,0)};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.id.slice(3);open.clear();view=cur();store('chore-me',me);iconFor(me);if(ready&&canWrite)say('');render();scrollTo(0,0)};
 document.querySelector('main').onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const id=b.id,k=key(view);let m;
  if(id==='prev'||id==='next'){view=Math.max(0,view+(id==='next'?1:-1));return render()}
- if(id==='switch'){me=null;store('chore-me','');return render()}
+ if(id==='switch'){me=null;store('chore-me','');iconFor();history.replaceState(null,'',location.pathname);return render()}
  if(id.startsWith('tab-')){tab=id.slice(4);store('chore-tab',tab);return render()}
  if(id.startsWith('how-')){const g=id.split('-')[1];tab='how';store('chore-tab',tab);render();document.querySelectorAll('#guide details').forEach(d=>d.open=d.id==='h-'+g);$('h-'+g).scrollIntoView({block:'center'});return}
  if(m=id.match(/^k(\d)$/)){kind=+m[1];return render()}
+ if(id.startsWith('cp-')){const t=LINK+'?me='+id.slice(3);navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',2000)},()=>say(t));return}
  if(id==='copy'){navigator.clipboard.writeText($('msg').textContent).then(()=>say('Copied. Paste it into the group chat.'),()=>say('Copying was blocked. Select the message and copy it by hand.'));return}
  if(id.startsWith('undo'))return save('swaps/'+k,()=>db.doc('swaps/'+k).delete());
  if(!me){say('Tap your name first, so it counts for you.');$('you').scrollIntoView({block:'center',behavior:'smooth'});return}
@@ -281,7 +297,8 @@ document.querySelector('main').onclick=e=>{
 // Remember which cards were opened or closed by hand.
 $('jobs').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s)return;e.preventDefault();const k=view+'_'+s.parentNode.id.slice(1);open.has(k)?open.delete(k):open.add(k);render()});
 document.addEventListener('change',e=>{const t=e.target,v=t.value,k=key(view);if(t.tagName!=='SELECT')return;t.blur();
- if(t.id==='pickup')save('settings/main',()=>db.doc('settings/main').set({pickup:v===''?null:+v}));
+ if(t.id==='pickup')save('settings/main',()=>db.doc('settings/main').update({pickup:v===''?null:+v}));
+ else if(t.id==='start')save('settings/main',()=>db.doc('settings/main').update({start:v||null}));
  else if(v!==''){const s=+t.id.slice(4),o=[...order(view)];[o[s],o[v]]=[o[v],o[s]];$('jobs')._h='';save('swaps/'+k,()=>db.doc('swaps/'+k).set({order:o}))}});
 document.addEventListener('focusout',()=>setTimeout(()=>dirty&&render()));
 
@@ -292,10 +309,20 @@ render();
  db=await use('db');
  if(!db){clearTimeout(slow);render();return say("Can't reach the shared data. Refresh to try again.")}
  const got=new Set(),fail=e=>{clearTimeout(slow);ready=false;render();say(e?.code==='permission-denied'?'Buttons are off: Firebase is blocking access. Publish the latest firestore.rules in the Firebase console, then refresh.':'Buttons are off because the shared data can\'t load. Check your connection and refresh.',1)};
- const since=key(Math.max(0,cur()-26));
- for(const n of Object.keys(D)){const q=n==='swaps'||n==='settings'?db.collection(n):db.collection(n).where('week','>=',since);
-  q.onSnapshot(s=>{D[n]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(n==='settings'){const p=D.settings.main?.pickup;pickup=Number.isInteger(p)&&p>=0&&p<7?p:null}
-   if(!s.metadata.fromCache)got.add(n);if(got.size===6&&!ready){ready=true;clearTimeout(slow);say(canWrite?'':VIEW)}render()},fail)}
+ let subs=[],from=null;
+ const feed=(n,q)=>q.onSnapshot(s=>{D[n]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)got.add(n);
+  if(got.size===6&&!ready){ready=true;clearTimeout(slow);say(canWrite?'':VIEW)}render()},fail);
+ db.collection('settings').onSnapshot(s=>{
+  const m=s.docs.find(d=>d.id==='main')?.data()||{},ok=/^20\d\d-\d\d-\d\d$/.test(m.start)&&new Date(utc(m.start)).getUTCDay()===1;
+  pickup=Number.isInteger(m.pickup)&&m.pickup>=0&&m.pickup<7?m.pickup:null;
+  if(!s.metadata.fromCache)got.add('settings');
+  const next=ok?m.start:TRIAL;
+  if(next!==from&&(ok||!s.metadata.fromCache)){
+   from=START=next;view=cur();open.clear();subs.forEach(f=>f());ready=false;for(const n of Object.keys(D)){D[n]={};got.delete(n)}got.add('settings');
+   const since=key(Math.max(0,cur()-26));
+   subs=['ticks','trash','votes','group'].map(n=>feed(n,db.collection(n).where('week','>=',since))).concat(feed('swaps',db.collection('swaps')));
+  }
+  render()},fail);
  const u=await use('user'),w=u?await u.can('data.write').catch(()=>null):null;if(w===false){canWrite=false;render();say(VIEW)}
 })();
 let day=today();setInterval(()=>{if(today()!==day){const c=cur();day=today();if(view===c-1)view=c;render()}},60000);
