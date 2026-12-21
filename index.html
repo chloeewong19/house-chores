@@ -191,11 +191,13 @@ const di=w=>!live()?-1:Math.floor((today()-at(w))/DAY); // 0 is Monday; above 6 
 const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),range=w=>live()?fmt(at(w))+' to '+fmt(at(w)+6*DAY):'Week '+(w+1),wk=w=>live()?'the week of '+fmt(at(w)):'week '+(w+1);
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 let view=cur(),me=by(startAs)?.id||null,tab='week',kind=0,db=null,ready=false,canWrite=true,pickup=3; // bins go out for a Thursday pickup unless changed in Manage
-const D={ticks:{},swaps:{},trash:{},votes:{},group:{},settings:{}},chain={};
+const D={ticks:{},swaps:{},trash:{},votes:{},group:{},settings:{}};
 
 const order=w=>{const o=D.swaps[key(w)]?.order;return okOrder(o)?o:base(w)};
 
-const T=(w,s)=>D.ticks[key(w)+'_'+s]?.t||{};
+// Ticks show the moment you tap. Anything not yet confirmed by the server is laid over the saved data, so an older update can't undo it.
+const pend={},now=id=>{const o={...D.ticks[id]?.t};for(const k in pend[id])o[k]=pend[id][k].v;return o};
+const T=(w,s)=>now(key(w)+'_'+s);
 const who=(w,s,i,b)=>by(T(w,s)[i+'_'+b]);
 const late=(w,n,b)=>{const d=di(w);return n===7?b<d:n===2&&b===0?d>3:d>6};
 const each=(w,s,f)=>J[s].t.forEach(([l,n],i)=>{if(altOn(n,w))for(let b=0;b<n;b++)f(i,b,n)});
@@ -205,7 +207,7 @@ const dish=w=>Object.entries(D.trash).filter(([,r])=>(r.kind==='ran'||r.kind==='
 // Behind on trash: nothing this week or last, from Friday of week 2 on.
 const noRun=(w,id)=>w>0&&di(w)>3&&![w,w-1].some(x=>runs(x).some(([,r])=>r.by===id));
 const lastRun=id=>Math.max(0,...Object.values(D.trash).filter(r=>!r.kind&&r.by===id).map(r=>+r.at||0));
-const wheel=(w,k)=>by(D.ticks[key(w)+'_w']?.t?.[k]);
+const wheel=(w,k)=>by(now(key(w)+'_w')[k]);
 const pushText={install:'Add this site to your Home Screen first',none:'Not supported on this device',blocked:'Blocked. Turn them on in your phone\'s settings',on:'On. Tap to turn off',off:'Off. Tap to turn on'};
 const bell=()=>window.housePush?.state()||'wait';
 const wheelLate=(w,k)=>!wheel(w,k)&&di(w)>(pickup===null?6:k==='in'?pickup:mod(pickup-1,7));
@@ -288,9 +290,10 @@ function text(k){
  const g=gon(w);
  return `*Chores, ${range(w)}*\n`+o.map((id,s)=>`${by(id).n}: ${job(w,s).toLowerCase()}`).join('\n')+`\n\n*Wheeling the bins*\nOut (${wheelWhen('out').toLowerCase().replace(/^\w+day/,a=>a[0].toUpperCase()+a.slice(1))}): ${by(o[CREW[0][0]]).n}\nIn (${wheelWhen('in').toLowerCase().replace(/^\w+day/,a=>a[0].toUpperCase()+a.slice(1))}): ${by(o[CREW[1][0]]).n}\n\n*Everyone:* take the trash out when it's full, and take a dishwasher turn by Thursday.\n\n`+(gdone(w)?'Group clean is done, thank you!':g?'*Group clean is on this week.* What day works?':'Do we need a group clean this week? Vote and tick chores here:')+'\n'+LINK}
 
-const save=(p,fn)=>chain[p]=(chain[p]||Promise.resolve()).then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.',1);for(const x of['trash','dish'])$(x)._h=null;render()});
+const save=(p,fn)=>Promise.resolve().then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.',1);for(const x of['trash','dish'])$(x)._h=null;render()});
 const VIEW='Saving was refused. Check the database rules.';
-const tick=(id,k)=>{const old=D.ticks[id],v=by(old?.t?.[k])?null:me;save('ticks/'+id,()=>D.ticks[id]?db.doc('ticks/'+id).update({t:{[k]:v}}):db.doc('ticks/'+id).set({week:key(view),t:{[k]:v}}))};
+const tick=(id,k)=>{const v=by(now(id)[k])?null:me,p=(pend[id]??={})[k]??={n:0};p.v=v;p.n++;render();
+ save('ticks/'+id,()=>db.doc('ticks/'+id).update({week:key(view),t:{[k]:v}})).finally(()=>{if(!--p.n){delete pend[id][k];render()}})};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.id.slice(3);view=cur();tab='week';store('chore-me',me);iconFor(me);if(db)window.housePush?.sync(me,db);if(ready&&canWrite)say('');render();scrollTo(0,0)};
 document.querySelector('main').onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const id=b.id,k=key(view);let m;
