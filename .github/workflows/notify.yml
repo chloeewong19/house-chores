@@ -1,0 +1,35 @@
+name: Chore reminders
+
+on:
+  # Times are UTC. Each reminder has a few chances so it lands at the right local hour all year;
+  # notify.mjs checks New York time and sends each one only once.
+  schedule:
+    - cron: "13 12,13,14 * * 1"
+    - cron: "13 23,0,1,2 * * *"
+  workflow_dispatch:
+    inputs:
+      who:
+        description: Send a test notification to
+        type: choice
+        options: [chloe, navya, emily, alea, tiara, ridz]
+
+permissions:
+  contents: read
+
+concurrency: reminders
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+        working-directory: notify
+      - run: node notify.mjs
+        working-directory: notify
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          TEST_WHO: ${{ inputs.who }}

@@ -26,9 +26,19 @@ GitHub shows the site's address on that page once it's live.
 2. Tap Share > **Add to Home Screen** > Add.
 3. Open it from the new icon. It may ask who you are once more.
 
+## 4. Turn on notifications (optional)
+
+1. In Firebase, open **Project settings > Cloud Messaging > Web configuration > Web Push certificates** and click **Generate key pair**.
+2. Copy the public key into `pushKey` in `config.js`.
+3. Open the key's menu, choose **Show private key** and copy it. In this repository, go to **Settings > Secrets and variables > Actions > New repository secret**, name it `VAPID_PRIVATE_KEY` and paste it there. Never put it in a file.
+4. On each phone, open the site from its Home Screen icon and turn on notifications in Settings.
+5. To test, go to **Actions > Chore reminders > Run workflow** and pick a name.
+
+`.github/workflows/notify.yml` runs on a schedule and `notify/plan.mjs` decides who gets what. Nothing is sent until a start date is set. GitHub pauses schedules after 60 days without a commit; the Actions tab has a button to resume them.
+
 ## Changing things
 
 - **When week 1 starts:** pick a Monday under Settings > Manage. Until then the site runs in practice mode.
 - **Personal links:** copy them from Settings > Manage. `?me=navya` opens the site as Navya. Adding a housemate also needs a `manifest-name.webmanifest` file.
-- **Chores and guides:** the `J`, `BATH`, `G` and `H` lists in `index.html`.
+- **Chores and guides:** `chores.js` for the jobs, and the `G` (group clean) and `H` (guides) lists in `index.html`.
 - **Who sees Manage:** `ADMIN` in `index.html`.
