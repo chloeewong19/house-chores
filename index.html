@@ -288,7 +288,7 @@ function text(k){
  const g=gon(w);
  return `*Chores, ${range(w)}*\n`+o.map((id,s)=>`${by(id).n}: ${job(w,s).toLowerCase()}`).join('\n')+`\n\n*Wheeling the bins*\nOut (${wheelWhen('out').toLowerCase().replace(/^\w+day/,a=>a[0].toUpperCase()+a.slice(1))}): ${by(o[CREW[0][0]]).n}\nIn (${wheelWhen('in').toLowerCase().replace(/^\w+day/,a=>a[0].toUpperCase()+a.slice(1))}): ${by(o[CREW[1][0]]).n}\n\n*Everyone:* take the trash out when it's full, and take a dishwasher turn by Thursday.\n\n`+(gdone(w)?'Group clean is done, thank you!':g?'*Group clean is on this week.* What day works?':'Do we need a group clean this week? Vote and tick chores here:')+'\n'+LINK}
 
-const save=(p,fn)=>chain[p]=(chain[p]||Promise.resolve()).then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.',1);for(const x of['trash','dish'])$(x)._h='';render()});
+const save=(p,fn)=>chain[p]=(chain[p]||Promise.resolve()).then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.',1);for(const x of['trash','dish'])$(x)._h=null;render()});
 const VIEW='Saving was refused. Check the database rules.';
 const tick=(id,k)=>{const old=D.ticks[id],v=by(old?.t?.[k])?null:me;save('ticks/'+id,()=>D.ticks[id]?db.doc('ticks/'+id).update({t:{[k]:v}}):db.doc('ticks/'+id).set({week:key(view),t:{[k]:v}}))};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.id.slice(3);view=cur();tab='week';store('chore-me',me);iconFor(me);if(db)window.housePush?.sync(me,db);if(ready&&canWrite)say('');render();scrollTo(0,0)};
@@ -299,7 +299,7 @@ document.querySelector('main').onclick=e=>{
  if(id==='askno'){store('chore-ask','no');return render()}
  if(id==='askyes'||id==='notify'){const on=bell()==='on';if(!on&&bell()!=='off')return say(pushText[bell()]+'.',bell()!=='install');
   if(!db)return say('Not connected yet. Try again in a moment.',1);b.disabled=true;
-  housePush[on?'off':'on'](me,db).then(()=>say(''),e=>say(e?.message==='denied'?'Notifications were not allowed. You can change that in your phone\'s settings.':'Notifications could not be changed. Check your connection and try again.',1)).finally(()=>{$('set')._h=$('ask')._h='';render()});return}
+  housePush[on?'off':'on'](me,db).then(()=>say(''),e=>say(e?.message==='denied'?'Notifications were not allowed. You can change that in your phone\'s settings.':'Notifications could not be changed. Check your connection and try again.',1)).finally(()=>{$('set')._h=$('ask')._h=null;render()});return}
  if(id==='switch'){me=null;store('chore-me','');iconFor();history.replaceState(null,'',location.pathname);return render()}
  if(id==='back'||/^(tab|go)-/.test(id)){tab=id==='back'?'set':id.split('-')[1];view=cur();render();return scrollTo(0,0)}
  if(id.startsWith('how-')){const g=id.split('-')[1];tab='how';render();document.querySelectorAll('#guide details').forEach(d=>d.open=d.id==='h-'+g);$('h-'+g).scrollIntoView({block:'center'});return}
@@ -320,7 +320,7 @@ document.querySelector('main').onclick=e=>{
 document.addEventListener('change',e=>{const t=e.target,v=t.value,k=key(view);if(t.tagName!=='SELECT')return;t.blur();
  if(t.id==='pickup')save('settings/main',()=>db.doc('settings/main').update({pickup:v===''?null:+v}));
  else if(t.id==='start')save('settings/main',()=>db.doc('settings/main').update({start:v||null}));
- else if(v!==''){const s=+t.id.slice(4),o=[...order(view)];[o[s],o[v]]=[o[v],o[s]];$('jobs')._h='';save('swaps/'+k,()=>db.doc('swaps/'+k).set({order:o}))}});
+ else if(v!==''){const s=+t.id.slice(4),o=[...order(view)];[o[s],o[v]]=[o[v],o[s]];$('jobs')._h=null;save('swaps/'+k,()=>db.doc('swaps/'+k).set({order:o}))}});
 document.addEventListener('focusout',()=>setTimeout(()=>dirty&&render()));
 
 render();

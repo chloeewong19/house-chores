@@ -33,7 +33,7 @@ async function save(who, db) {
 async function on(who, db) {
   if ((await Notification.requestPermission()) !== "granted") throw new Error("denied");
   const reg = await save(who, db);
-  await reg.showNotification("Reminders are on", { body: "You'll only hear about your own chores.", icon: "icon-192.png" });
+  reg.showNotification("Reminders are on", { body: "You'll only hear about your own chores.", icon: "icon-192.png" }).catch(() => {});
 }
 
 async function off(who, db) {
