@@ -1,11 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only the shared house login can read or change chores.
+    // No login: anyone with the site's link can read and change chores.
+    // These checks only keep the data small and in the right places.
     match /{name}/{id} {
-      allow read, write: if name in ['ticks', 'swaps', 'trash', 'votes', 'group', 'settings']
-        && request.auth != null
-        && request.auth.token.email == 'house@example.com';
+      function known() {
+        return name in ['ticks', 'swaps', 'trash', 'votes', 'group', 'settings'];
+      }
+      allow read: if known();
+      allow create, update: if known() && id.size() < 64 && request.resource.data.size() <= 5;
+      allow delete: if name in ['swaps', 'trash', 'votes', 'group'];
     }
   }
 }

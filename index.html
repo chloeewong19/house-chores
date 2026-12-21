@@ -40,18 +40,18 @@ select{min-height:44px;padding:0 10px;border-radius:10px;background:var(--fill);
 </head>
 <body>
 <style>
-#gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center;padding:24px}#gate[hidden]{display:none}
-#gate form{width:100%;max-width:340px;text-align:center}#gate img{width:72px;height:72px;border-radius:17px;margin-bottom:18px}#gate p{color:var(--soft);margin:8px 0 20px}
-#gate input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px;padding:0 14px;text-align:center}#gate input:focus-visible{outline:2px solid #4b8fd8}
-#gate .btn{width:100%;min-height:50px;margin-top:10px}#gate #why{color:var(--bad);font-size:15px;min-height:1.5em;margin:12px 0 0}
+#gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}#gate[hidden]{display:none}
+#gate>div{width:100%;max-width:360px;text-align:center}#gate img{width:72px;height:72px;border-radius:17px;margin-bottom:14px}#gate p{color:var(--soft);margin:8px 0 22px}
+#pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pick button{min-height:104px;border-radius:16px;background:var(--c);color:var(--t);font-weight:600;font-size:17px;display:grid;place-items:center;align-content:center;gap:8px}
+#pick button:hover{filter:brightness(.97)}#pick .av{background:var(--card);width:40px;height:40px;font-size:17px}
 </style>
-<div id="gate" hidden><form id="enter"><img src="icon-180.png" alt=""><h1>House chores</h1><p>Enter the house code to get in. This phone will remember it.</p><input id="code" type="password" autocomplete="current-password" aria-label="House code" placeholder="House code" required><button class="btn go" id="in">Continue</button><p id="why" role="alert"></p></form></div>
+<div id="gate" hidden><div><img src="icon-180.png" alt=""><h1>House chores</h1><p>Who are you? This phone will remember.</p><div id="pick"></div></div></div>
 <main>
 <style>
 header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .week{display:flex;align-items:center;gap:4px}.week button{width:44px;height:44px;border-radius:10px;font-size:22px;color:var(--soft)}.week button:hover:not(:disabled){background:var(--fill)}.week button:disabled{opacity:.3}
 .week div{text-align:center;min-width:140px;line-height:1.3}.week b{display:block;font-weight:600}.week span{font-size:14px;color:var(--soft)}
-#you{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:20px 0 0}#you>span{margin-right:4px}
+#you{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:20px 0 0}#you b{font-weight:600}
 #you button{min-height:44px;padding:0 12px;border-radius:22px;font-size:15px;font-weight:500;color:var(--t)}#you button:hover{background:var(--fill)}
 #you button[aria-pressed=true]{background:var(--c);color:var(--t);font-weight:600}
 #tabs{display:flex;gap:2px;background:var(--fill);border-radius:12px;padding:3px;margin:18px 0 0;max-width:620px}
@@ -103,9 +103,9 @@ td.now{font-weight:600}.crew{display:block;font-size:13px;color:var(--soft);font
 @media(max-width:800px){#guide{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="v-how" hidden><p class="warn"><b>Never mix cleaning products.</b> Bleach with toilet cleaner, vinegar or ammonia makes toxic gas. Use one product, rinse, and keep the door open or the fan on.</p><div id="guide"></div></section>
-<section id="v-plan" hidden><div class="card"><h2>Who does what</h2><p class="soft">Everyone gets each job in turn over six weeks. Each floor cleans its own bathroom.</p><div class="scroll" id="plan"></div></div>
+<section id="v-plan" hidden><div class="card"><h2>Your next six weeks</h2><p class="soft">Everyone gets each job in turn. Each floor cleans its own bathroom.</p><div class="scroll" id="plan"></div></div>
 <div class="card freq" id="freq"></div></section>
-<section id="v-fair" hidden><div class="card"><h2>Fair share</h2><p class="soft">Last six weeks. A chore counts for whoever ticked it. Missed counts for whoever it was assigned to.</p><div class="scroll" id="fair"></div></div></section>
+<section id="v-fair" hidden><div class="card"><h2>Fair share</h2><p class="soft">Last six weeks. How the whole house is doing. Missed counts for whoever the chore was assigned to.</p><div class="scroll" id="fair"></div></div></section>
 
 <style>
 #v-chat .cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#msg{white-space:pre-wrap;overflow-wrap:anywhere;background:light-dark(#e9f6e4,#20382a);border-radius:14px;padding:14px 16px;margin:14px 0 0;font:inherit;font-size:15px}
@@ -117,17 +117,17 @@ ol{margin:10px 0 0;padding-left:20px}ol li{padding:4px 0}
 <div class="card"><h2>Schedule it to send itself</h2><ol><li>Open the message in WhatsApp and pick your group chat.</li><li>Press and hold the send button.</li><li>Choose Monday morning.</li></ol><p class="soft" style="margin-top:12px">WhatsApp can schedule up to 14 days ahead, so you can line up this week and next week in one go.</p></div></div></section>
 </main>
 <script>
-// firebase.js fills this in once the house code is accepted.
+// firebase.js fills this in once it has connected.
 window.house=(()=>{let ok;const p=new Promise(r=>ok=r);return{ok,use:async n=>{const h=await p;return h[n]??null}}})();
 </script>
 <script type="module" src="firebase.js"></script>
 <script>
 {
-// Week 1 starts on this Monday. Change it to restart the rotation.
-const START='2026-12-21',LINK=location.origin+location.pathname.replace(/index\.html$/,''),YES=4,EVERY=3;
+// Week 1 starts on this Monday. Change it to restart the rotation. ADMIN also sees the WhatsApp tab.
+const START='2026-12-21',ADMIN='chloe',LINK=location.origin+location.pathname.replace(/index\.html$/,''),YES=4,EVERY=3;
 const P=[{id:'navya',n:'Navya',up:1},{id:'chloe',n:'Chloe',up:0},{id:'emily',n:'Emily',up:1},{id:'alea',n:'Alea',up:0},{id:'tiara',n:'Tiara',up:1},{id:'ridz',n:'Ridz',up:0}];
 // Each task is [label, times a week (.5 is every 2 weeks), what done looks like, its how-to guide]. Slots 0 and 3 always hold one person from each floor.
-const BATH=[['Clean toilet',1,'Bowl, under the rim, seat, handle and base.','toilet'],['Wipe sink and mirror',2,'No toothpaste, hair or water spots.','bsink'],['Scrub bathtub',.5,'Tub, walls and taps, with no ring or soap film.','tub'],['Sweep up hair and empty bin',1,'Clear floor and drain, with a new bin bag in.','bfloor'],['Mop floor',.5,'Sweep first, then mop to the door.','mop']];
+const BATH=[['Clean toilet',1,'Bowl, under the rim, seat, handle and base.','toilet'],['Wipe sink and mirror',1,'No toothpaste, hair or water spots.','bsink'],['Scrub bathtub',.5,'Tub, walls and taps, with no ring or soap film.','tub'],['Sweep up hair and empty bin',1,'Clear floor and drain, with a new bin bag in.','bfloor'],['Mop floor',.5,'Sweep first, then mop to the door.','mop']];
 const BG='Keep the bathroom fresh for everyone on your floor.';
 const J=[{n:'Bathroom',g:BG,t:BATH},
  {n:'Living room clean',g:'Keep the floor and surfaces free of dust and crumbs.',t:[['Vacuum',2,'The whole floor, including corners and around the sofa.','vac'],['Dust windowsill, TV dock and TV',1,'Use a dry cloth on the TV screen.','dust']]},
@@ -138,7 +138,7 @@ const J=[{n:'Bathroom',g:BG,t:BATH},
 const H=[
  ['Bathroom',[
   ['toilet','Clean the toilet','Weekly','10 min','Toilet cleaner, toilet brush, bleach-free disinfectant, paper towels, gloves',['Squirt toilet cleaner under the rim so it runs down the bowl. Leave it for the time on the bottle.','Scrub the bowl with the brush, especially under the rim, then flush.','Only after flushing, spray the handle, lid, both sides of the seat and the outside with disinfectant. Leave it wet for the time on the label, then wipe.','Wipe the floor around the base, where hair and drips collect.','Throw the paper towels in the bin, not the toilet.']],
-  ['bsink','Wipe the sink and mirror','Twice a week','5 min','Bathroom spray, cloth, glass cleaner',['Move everything off the counter.','Spray and wipe the taps, basin and counter. Get the toothpaste off.','Pull any hair out of the drain.','Spray the mirror and wipe it with a dry cloth so it does not streak.','Put everything back.']],
+  ['bsink','Wipe the sink and mirror','Weekly','5 min','Bathroom spray, cloth, glass cleaner',['Move everything off the counter.','Spray and wipe the taps, basin and counter. Get the toothpaste off.','Pull any hair out of the drain.','Spray the mirror and wipe it with a dry cloth so it does not streak.','Put everything back.']],
   ['bfloor','Sweep up hair and empty the bin','Weekly','5 min','Broom or vacuum, bin bag',['Pick up the bath mat and shake it outside.','Sweep or vacuum the whole floor, including behind the toilet and the corners.','Pull the hair out of the tub drain and put it in the bin.','Tie up the bin bag, take it out and put in a new one.']],
   ['tub','Scrub the bathtub','Every 2 weeks','15 min','Bathroom cleaner, sponge or scrub brush, gloves',['Take out the bottles and clear hair from the drain.','Open the door or run the fan. Wet the tub and spray the tub, walls and taps.','Leave it for the time on the bottle.','Scrub from the top down. Spend longest on the ring around the tub.','Rinse until it is not slippery, then put the bottles back.']],
   ['mop','Mop the floor','Every 2 weeks','10 min','Mop, bucket, floor cleaner',['Sweep first, or you will just push wet hair around.','Mix floor cleaner with warm water, using the amount on the bottle.','Wring the mop until it is damp, not dripping.','Start in the far corner and mop your way to the door.','Let it dry before the mat goes back. Empty the bucket and rinse the mop.']]]],
@@ -208,19 +208,22 @@ function render(){
  if(document.activeElement?.tagName==='SELECT'){dirty=true;return}dirty=false;
  const f=document.activeElement?.id,w=view,c=cur(),o=order(w),lock=!db||!ready||!canWrite,tl=lock||w>c;
  $('dates').textContent=range(w);$('when').textContent=w===c?(today()<at(0)?'Starts tomorrow'.replace('tomorrow',at(0)-today()===DAY?'tomorrow':fmt(at(0))):'This week'):w===c+1?'Next week':w===c-1?'Last week':'Week '+(w+1);$('prev').disabled=w<=0;
- put('you','<span class="soft">You are</span>'+P.map(p=>`<button class="${p.id}" id="me-${p.id}" aria-pressed="${p.id===me}">${p.n}</button>`).join(''));
- put('tabs',TABS.map(([k,n])=>`<button role="tab" id="tab-${k}" aria-selected="${k===tab}">${n}</button>`).join(''));
+ put('pick',P.map(p=>`<button class="${p.id}" id="me-${p.id}">${av(p)}${p.n}</button>`).join(''));
+ $('gate').hidden=!!me;document.querySelector('main').inert=!me;if(!me)return;
+ const I=by(me);put('you',`${av(I)}<b>${I.n}</b><button id="switch">Not you?</button>`);
+ const tabs=TABS.filter(([k])=>k!=='chat'||me===ADMIN);if(!tabs.some(([k])=>k===tab))tab='week';
+ put('tabs',tabs.map(([k,n])=>`<button role="tab" id="tab-${k}" aria-selected="${k===tab}">${n}</button>`).join(''));
  TABS.forEach(([k])=>$('v-'+k).hidden=k!==tab);
  const sl=slack(w);
- put('miss',Object.keys(sl).length?'<b>Falling behind</b>'+P.filter(p=>sl[p.id]).map(p=>`<span>${p.n}: ${sl[p.id].join(', ')}</span>`).join('<span aria-hidden="true">·</span>'):'');
- const b0=base(w),list=o.map((id,s)=>[id,s]).sort((a,b)=>(b[0]===me)-(a[0]===me));
- put('jobs',list.map(([id,s])=>{const p=by(id),t=tally(w,s);return `<details id="d${s}" class="${id}" ${id===me!==open.has(w+'_'+s)?'open':''}><summary>${av(p)}<span><b>${job(w,s)}</b><span class="soft">${p.n}${id===me?' (you)':''}</span></span><span class="st">${t.m?`<span class="tag bad">${t.m} missed</span>`:t.d===t.all?'<span class="tag p">Done</span>':t.d+' of '+t.all}</span></summary><div class="in"><div class="goal"><p>${J[s].g}</p><p class="soft">${due(s)}</p></div>`+
+ put('miss',sl[me]?`<b>You're behind</b><span>${sl[me].join(', ')}</span>`:'');
+ const b0=base(w),list=o.map((id,s)=>[id,s]).filter(x=>x[0]===me);
+ put('jobs',list.map(([id,s])=>{const p=by(id),t=tally(w,s);return `<details id="d${s}" class="${id}" ${id===me!==open.has(w+'_'+s)?'open':''}><summary>${av(p)}<span><b>${job(w,s)}</b><span class="soft">${w===c?'Your job this week':'Your job that week'}</span></span><span class="st">${t.m?`<span class="tag bad">${t.m} missed</span>`:t.d===t.all?'<span class="tag p">Done</span>':t.d+' of '+t.all}</span></summary><div class="in"><div class="goal"><p>${J[s].g}</p><p class="soft">${due(s)}</p></div>`+
   J[s].t.map(([l,n,h,gid],i)=>!altOn(n,w)?'':`<div class="task ${n===7?'daily':''}"><div>${l} <span class="tag">${FREQ(n)}</span><span class="soft how">${h} <button class="hb" id="how-${gid}-${s}${i}" aria-label="How to: ${l}">How to</button></span></div><div class="boxes">${Array.from({length:Math.ceil(n)},(_,b)=>box(`t${s}_${i}_${b}`,l+(n===7?', '+DAYS[b]:n===2?`, time ${b+1}`:''),who(w,s,i,b),n===7?DAYS[b][0]:n===2?b+1:'',late(w,n,b)&&ready,tl)).join('')}</div></div>`).join('')+
   `${s%3===0&&w%2?`<p class="soft off">No bathtub or mopping this week. They're next due the week of ${fmt(at(w+1))}.</p>`:''}<div class="swap"><select id="swap${s}" aria-label="Swap ${p.n}'s job" ${lock?'disabled':''}><option value="">Swap this week with…</option>${o.map((x,r)=>r===s?'':`<option value="${r}">${by(x).n}, ${job(w,r).toLowerCase()}</option>`).join('')}</select>${b0[s]!==id?`<span class="soft">Swapped from ${by(b0[s]).n}</span><button class="btn" id="undo${s}" ${lock?'disabled':''}>Undo swaps</button>`:''}</div></div></details>`}).join(''));
  const rs=runs(w),n=id=>rs.filter(([,r])=>r.by===id).length,ls=[...rs].sort((a,b)=>b[1].at-a[1].at)[0]?.[1],up=[...P].sort((a,b)=>lastRun(a.id)-lastRun(b.id))[0];
  put('trash',`<div class="head"><h2>Trash</h2>${w===c&&ready&&Object.values(D.trash).some(r=>!r.kind)?`<span class="tag p ${up.id}">Next up: ${up.n}</span>`:''}</div><p class="soft">Everyone shares this. When it's full, take it out and put a new bag in. Everyone should do it at least once every two weeks. <button class="hb" id="how-trash-9">How to</button></p><div class="votes">${P.map(p=>{const x=n(p.id);return `<span class="${x?'':'none'}">${av(p)}${x?x+(x===1?' run':' runs'):ready&&noRun(w,p.id)?'<b style="color:var(--bad);font-weight:500">None</b>':'–'}</span>`}).join('')}</div>${ls?`<p class="soft" style="margin-top:12px">Last out: ${by(ls.by).n}, ${new Date(ls.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}</p>`:''}<div class="acts"><button class="btn go" id="run" ${tl||w<c?'disabled':''}>I took the trash out</button>${me&&n(me)&&w===c?`<button class="btn" id="unrun" ${lock?'disabled':''}>Undo</button>`:''}</div>
-  <p style="margin:18px 0 8px;font-weight:600">Wheeling the bins</p>`+
-  CREW.map(([s,l,k])=>{const p=by(o[s]),d=wheel(w,k);return `<div class="row">${av(p)}<div>${p.n}<br><span class="soft">${l}, ${wheelWhen(k).replace(/^(Night|After)/,a=>a.toLowerCase())}</span></div>${box('w'+k,l,d,'',ready&&wheelLate(w,k),tl)}</div>`}).join('')+
+  ${CREW.some(([s])=>o[s]===me)?'<p style="margin:18px 0 8px;font-weight:600">You also wheel the bins</p>':'<div style="height:14px"></div>'}`+
+  CREW.filter(([s])=>o[s]===me).map(([s,l,k])=>{const p=by(o[s]),d=wheel(w,k);return `<div class="row">${av(p)}<div>${p.n}<br><span class="soft">${l}, ${wheelWhen(k).replace(/^(Night|After)/,a=>a.toLowerCase())}</span></div>${box('w'+k,l,d,'',ready&&wheelLate(w,k),tl)}</div>`}).join('')+
   `<div class="row" style="padding-bottom:0"><div class="soft">Pickup day</div><select id="pickup" ${lock?'disabled':''} aria-label="Pickup day"><option value="">Not set</option>${DAYS.map((d,i)=>`<option value="${i}" ${i===pickup?'selected':''}>${d}</option>`).join('')}</select></div>`);
  const ds=dish(w),dl=dish()[0]?.[1],un=dl?.kind==='ran',dn=id=>ds.filter(([,r])=>r.by===id).length;
  put('dish',`<div class="head"><h2>Dishwasher</h2>${w===c&&dl?`<span class="tag p ${un?'tiara':'emily'}">${un?'Needs unloading':'Empty, ready to load'}</span>`:''}</div><p class="soft">Everyone loads their own dishes and takes at least one turn a week, by Thursday. Run it at night, unload it in the morning. <button class="hb" id="how-dish-9">How to</button></p><div class="votes">${P.map(p=>{const x=dn(p.id);return `<span class="${x?'':'none'}">${av(p)}${x?x+(x===1?' turn':' turns'):ready&&di(w)>3?'<b style="color:var(--bad);font-weight:500">None</b>':'–'}</span>`}).join('')}</div>${w===c&&dl?`<p class="soft" style="margin-top:12px">${un?'Run':'Unloaded'} by ${by(dl.by).n}, ${new Date(dl.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}</p>`:''}<div class="acts"><button class="btn ${un?'':'go'}" id="dran" ${tl||w<c?'disabled':''}>I ran it</button><button class="btn ${un?'go':''}" id="dun" ${tl||w<c?'disabled':''}>I unloaded it</button>${me&&dn(me)&&w===c?`<button class="btn" id="dundo" ${lock?'disabled':''}>Undo</button>`:''}</div>`);
@@ -233,7 +236,7 @@ function render(){
   (g==='due'||gdone(w)?'':`<div class="votes">${P.map(p=>{const v=vote(w,p.id);return `<span class="${v===undefined?'none':''}">${av(p)}${v===undefined?'–':v?'Yes':'No'}</span>`}).join('')}</div><div class="acts"><button class="btn ${mine===true?'go':''}" id="yes" aria-pressed="${mine===true}" ${tl||w<c?'disabled':''}>Yes, we need one</button><button class="btn ${mine===false?'go':''}" id="no" aria-pressed="${mine===false}" ${tl||w<c?'disabled':''}>Not this week</button></div>`));
  put('guide',H.map(([a,l])=>`<div><h2>${a}</h2><div class="list">${l.map(([id,n,f,t,need,st])=>`<details id="h-${id}"><summary><span><b>${n}</b><span class="soft">About ${t}</span></span><span class="tag">${f}</span></summary><div class="in"><p class="soft need">You need: ${need.toLowerCase()==='nothing'?'nothing':need[0].toLowerCase()+need.slice(1)}</p><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`).join('')}</div></div>`).join(''));
  const W=[0,1,2,3,4,5].map(i=>w+i);
- put('plan',`<table><thead><tr><th>Person</th>${W.map(x=>`<th>${x===c?'This week':fmt(at(x))}</th>`).join('')}</tr></thead><tbody>${P.map(p=>`<tr><td>${av(p)}${p.n}</td>${W.map(x=>{const s=order(x).indexOf(p.id),k=CREW.find(z=>z[0]===s);return `<td class="${x===c?'now':''}">${job(x,s)}${k?`<span class="crew">Wheel bins ${k[2]}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`);
+ put('plan',`<table><thead><tr><th>Week</th><th>Your job</th><th>Also</th></tr></thead><tbody>${W.map(x=>{const s=order(x).indexOf(me),k=CREW.find(z=>z[0]===s);return `<tr><td class="${x===c?'now':''}">${x===c?'This week':range(x)}</td><td class="${x===c?'now':''}">${job(x,s)}</td><td class="soft">${k?'Wheel bins '+k[2]:''}</td></tr>`}).join('')}</tbody></table>`);
  const fr=(n,x)=>[...new Set(J.flatMap(j=>j.t.filter(t=>t[1]===n).map(t=>t[0])))].concat(x);
  put('freq',[['Every day',fr(7,['Run and unload the dishwasher (everyone)','Take the trash out when full (everyone)'])],['Twice a week',fr(2,[])],['Once a week',fr(1,['Clear out and wipe the fridge (everyone)','Wheel bins out and in'])],['Every 2 weeks',fr(.5,[])],['Group clean, every 2 to 3 weeks',G]].map(([h,a])=>`<div><h2>${h}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''));
  const F=P.map(p=>({p,d:0,r:0,w:0,m:0})),z=id=>F.find(q=>q.p.id===id);
@@ -253,10 +256,11 @@ function text(k){
 const save=(p,fn)=>chain[p]=(chain[p]||Promise.resolve()).then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.')});
 const VIEW='Saving was refused. Check the database rules.';
 const tick=(id,k)=>{const old=D.ticks[id],v=by(old?.t?.[k])?null:me;save('ticks/'+id,()=>D.ticks[id]?db.doc('ticks/'+id).update({t:{[k]:v}}):db.doc('ticks/'+id).set({week:key(view),t:{[k]:v}}))};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.id.slice(3);open.clear();view=cur();store('chore-me',me);if(ready&&canWrite)say('');render();scrollTo(0,0)};
 document.querySelector('main').onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const id=b.id,k=key(view);let m;
  if(id==='prev'||id==='next'){view=Math.max(0,view+(id==='next'?1:-1));return render()}
- if(id.startsWith('me-')){me=id.slice(3);open.clear();store('chore-me',me);if(ready&&canWrite)say('');return render()}
+ if(id==='switch'){me=null;store('chore-me','');return render()}
  if(id.startsWith('tab-')){tab=id.slice(4);store('chore-tab',tab);return render()}
  if(id.startsWith('how-')){const g=id.split('-')[1];tab='how';store('chore-tab',tab);render();document.querySelectorAll('#guide details').forEach(d=>d.open=d.id==='h-'+g);$('h-'+g).scrollIntoView({block:'center'});return}
  if(m=id.match(/^k(\d)$/)){kind=+m[1];return render()}
@@ -285,12 +289,12 @@ render();
  const use=n=>window.house?.use?window.house.use(n).catch(()=>null):Promise.resolve(null);
  const slow=setTimeout(()=>{if(!ready)say('Ticks have not loaded yet. The jobs below follow the usual rotation.')},10000);
  db=await use('db');
- if(!db){clearTimeout(slow);render();return say('Enter the house code to vote, tick chores and see swaps.')}
+ if(!db){clearTimeout(slow);render();return say("Can't reach the shared data. Refresh to try again.")}
  const got=new Set(),fail=()=>{clearTimeout(slow);ready=false;render();say('Ticks can\'t load right now. The jobs below follow the usual rotation.')};
  const since=key(Math.max(0,cur()-26));
  for(const n of Object.keys(D)){const q=n==='swaps'||n==='settings'?db.collection(n):db.collection(n).where('week','>=',since);
   q.onSnapshot(s=>{D[n]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(n==='settings'){const p=D.settings.main?.pickup;pickup=Number.isInteger(p)&&p>=0&&p<7?p:null}
-   if(!s.metadata.fromCache)got.add(n);if(got.size===6&&!ready){ready=true;clearTimeout(slow);say(!canWrite?VIEW:me?'':'Tap your name to start.')}render()},fail)}
+   if(!s.metadata.fromCache)got.add(n);if(got.size===6&&!ready){ready=true;clearTimeout(slow);say(canWrite?'':VIEW)}render()},fail)}
  const u=await use('user'),w=u?await u.can('data.write').catch(()=>null):null;if(w===false){canWrite=false;render();say(VIEW)}
 })();
 let day=today();setInterval(()=>{if(today()!==day){const c=cur();day=today();if(view===c-1)view=c;render()}},60000);
