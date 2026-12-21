@@ -9,4 +9,4 @@ export const firebaseConfig = {
 
 // Public half of the notification key, from Firebase: Project settings > Cloud Messaging > Web Push certificates.
 // The private half goes in the GitHub secret VAPID_PRIVATE_KEY and nowhere else.
-export const pushKey = "PASTE_ME";
+export const pushKey = "BKtayHFn4eAfZp1TJVxotB_3yCQmi-e39mBeXgFEvsey3jWNrJI10IQapwKMFjNvigx3jxKVpHQz6YQijydsHq0";
