@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House chores</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Shared chores for our house.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chores">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--card:light-dark(#ffffff,#202020);--ink:light-dark(#2f2e2b,#ebebea);--soft:light-dark(#6f6d68,#a3a19d);--line:light-dark(#e9e8e5,#333331);--fill:light-dark(#f6f5f3,#2a2a29);--act:light-dark(#2f2e2b,#ebebea);--acton:light-dark(#ffffff,#191919);--bad:light-dark(#b23b32,#f0958c);--badbg:light-dark(#fcecea,#3b2321)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.navya{--c:light-dark(#f0eafb,#352b48);--t:light-dark(#66499c,#cdb9f2);--s:light-dark(#a78bd9,#8f74c4)}
+.chloe{--c:light-dark(#e4eefa,#213449);--t:light-dark(#295b8f,#a9ccf0);--s:light-dark(#76a9dc,#5688ba)}
+.emily{--c:light-dark(#e4f1e7,#22382b);--t:light-dark(#2f6546,#a7d6b8);--s:light-dark(#78b78f,#55946d)}
+.alea{--c:light-dark(#faf0d3,#3f3520);--t:light-dark(#795a14,#ebcf8a);--s:light-dark(#d9b24c,#b18d35)}
+.tiara{--c:light-dark(#fbe9dc,#432d20);--t:light-dark(#8f4d22,#f2bd9b);--s:light-dark(#e09a6c,#bb774b)}
+.ridz{--c:light-dark(#fae7ef,#432836);--t:light-dark(#8d3c64,#f0b3cd);--s:light-dark(#db8bb0,#b66a8d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:auto;padding:calc(36px + env(safe-area-inset-top)) max(4vw,16px) calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.5vw,40px);line-height:1.05;font-weight:700;letter-spacing:-.022em}h2{font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+button,select,.btn{font:inherit;font-size:16px;color:inherit;cursor:pointer;border:0;background:none;padding:0}button:disabled{cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid #4b8fd8;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--fill);font-weight:500;text-decoration:none}
+.btn:hover:not(:disabled){filter:brightness(.97)}.btn.go{background:var(--act);color:var(--acton)}.btn:disabled{opacity:.45}
+select{min-height:44px;padding:0 10px;border-radius:10px;background:var(--fill);max-width:100%}option{background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.soft{color:var(--soft);font-size:15px}.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:14px;line-height:1.6;background:var(--fill);color:var(--soft);white-space:nowrap}.tag.p{background:var(--c);color:var(--t);font-weight:500}.tag.bad{background:var(--badbg);color:var(--bad);font-weight:500}
+.av{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--t);font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center;padding:24px}#gate[hidden]{display:none}
+#gate form{width:100%;max-width:340px;text-align:center}#gate img{width:72px;height:72px;border-radius:17px;margin-bottom:18px}#gate p{color:var(--soft);margin:8px 0 20px}
+#gate input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px;padding:0 14px;text-align:center}#gate input:focus-visible{outline:2px solid #4b8fd8}
+#gate .btn{width:100%;min-height:50px;margin-top:10px}#gate #why{color:var(--bad);font-size:15px;min-height:1.5em;margin:12px 0 0}
+</style>
+<div id="gate" hidden><form id="enter"><img src="icon-180.png" alt=""><h1>House chores</h1><p>Enter the house code to get in. This phone will remember it.</p><input id="code" type="password" autocomplete="current-password" aria-label="House code" placeholder="House code" required><button class="btn go" id="in">Continue</button><p id="why" role="alert"></p></form></div>
+<main>
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.week{display:flex;align-items:center;gap:4px}.week button{width:44px;height:44px;border-radius:10px;font-size:22px;color:var(--soft)}.week button:hover:not(:disabled){background:var(--fill)}.week button:disabled{opacity:.3}
+.week div{text-align:center;min-width:140px;line-height:1.3}.week b{display:block;font-weight:600}.week span{font-size:14px;color:var(--soft)}
+#you{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:20px 0 0}#you>span{margin-right:4px}
+#you button{min-height:44px;padding:0 12px;border-radius:22px;font-size:15px;font-weight:500;color:var(--t)}#you button:hover{background:var(--fill)}
+#you button[aria-pressed=true]{background:var(--c);color:var(--t);font-weight:600}
+#tabs{display:flex;gap:2px;background:var(--fill);border-radius:12px;padding:3px;margin:18px 0 0;max-width:620px}
+#tabs button{flex:1 1 auto;white-space:nowrap;min-height:40px;border-radius:9px;font-size:15px;font-weight:500;color:var(--soft)}
+#tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0000001f}
+#note{font-size:15px;color:var(--soft);margin:12px 0;min-height:1.5em}
+</style>
+<header><h1>House chores</h1>
+<div class="week"><button id="prev" aria-label="Previous week">&#8249;</button><div aria-live="polite"><b id="dates"></b><span id="when"></span></div><button id="next" aria-label="Next week">&#8250;</button></div></header>
+<div id="you"></div>
+<div id="tabs" role="tablist"></div>
+<p id="note" role="status">Loading ticks…</p>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}.side{display:grid;gap:16px}
+#jobs{display:grid;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:32px minmax(0,1fr) auto 12px;gap:12px;align-items:center;padding:12px 18px;border-radius:14px;min-height:60px}summary::-webkit-details-marker{display:none}
+summary b{font-weight:600;display:block;line-height:1.3}summary .soft{line-height:1.3;display:block}
+summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.st{text-align:right;font-size:15px;color:var(--soft);white-space:nowrap}
+.in{padding:0 18px 16px}
+.task{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}.task>div:first-child{flex:1 1 190px;line-height:1.35}
+.boxes{display:flex;margin-right:-6px}.box{width:44px;height:44px;display:grid;place-items:center}
+.box i{width:32px;height:32px;border-radius:50%;border:1.5px solid light-dark(#d3d1cc,#4b4a48);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--soft);transition:background .15s}
+.box:hover:not(:disabled) i{background:var(--fill)}.box.on i{background:var(--s);border-color:var(--s);color:#fff}.box.miss i{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.box svg{width:16px}.daily .box{width:38px}
+.hb{color:light-dark(#2f6fb3,#8fbdee);font-size:15px;padding:4px 6px;margin:-4px 0}.hb:hover{text-decoration:underline}.off{padding:10px 0;border-top:1px solid var(--line)}.goal{padding:0 0 14px;line-height:1.4}.how{display:block;margin-top:2px;line-height:1.35}
+.swap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+#miss{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px}#miss b{font-weight:600}#miss:empty{display:none}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row>div{flex:1;line-height:1.3}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts .btn{flex:1 1 auto}
+.votes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}.votes span{text-align:center;font-size:13px;color:var(--soft)}.votes .av{display:grid;margin:0 auto 4px;width:36px;height:36px}.votes .none .av{background:var(--fill);color:var(--soft)}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.daily .boxes{width:100%;justify-content:space-between;margin:0 -4px}.daily>div:first-child{flex-basis:100%}#tabs button{font-size:13px}.in,summary{padding-left:14px;padding-right:14px}}
+</style>
+<section id="v-week"><div id="miss"></div><div class="cols"><div id="jobs"></div><div class="side"><div class="card" id="trash"></div><div class="card" id="dish"></div><div class="card" id="fridge"></div><div class="card" id="group"></div></div></div></section>
+
+<style>
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:500;color:var(--soft);font-size:14px;white-space:nowrap}th,td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border:0}td:first-child{white-space:nowrap}td .av{margin-right:10px}
+td.now{font-weight:600}.crew{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.freq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:24px;margin-top:16px}.freq ul{margin:8px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.4}.freq li{padding:4px 0}
+.bar{height:8px;border-radius:4px;background:var(--fill);min-width:80px}.bar i{display:block;height:100%;border-radius:4px;background:var(--s)}td.n{width:90px}
+</style>
+<style>
+#v-how .warn{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px;font-size:15px}
+#guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;margin-top:22px;align-items:start}#guide h2{margin-bottom:10px}#guide .list{display:grid;gap:8px}
+#guide summary{grid-template-columns:minmax(0,1fr) auto 12px;min-height:56px}#guide .in ol{margin:0;padding-left:20px}#guide .need{margin-bottom:8px}
+@media(max-width:800px){#guide{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-how" hidden><p class="warn"><b>Never mix cleaning products.</b> Bleach with toilet cleaner, vinegar or ammonia makes toxic gas. Use one product, rinse, and keep the door open or the fan on.</p><div id="guide"></div></section>
+<section id="v-plan" hidden><div class="card"><h2>Who does what</h2><p class="soft">Everyone gets each job in turn over six weeks. Each floor cleans its own bathroom.</p><div class="scroll" id="plan"></div></div>
+<div class="card freq" id="freq"></div></section>
+<section id="v-fair" hidden><div class="card"><h2>Fair share</h2><p class="soft">Last six weeks. A chore counts for whoever ticked it. Missed counts for whoever it was assigned to.</p><div class="scroll" id="fair"></div></div></section>
+
+<style>
+#v-chat .cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#msg{white-space:pre-wrap;overflow-wrap:anywhere;background:light-dark(#e9f6e4,#20382a);border-radius:14px;padding:14px 16px;margin:14px 0 0;font:inherit;font-size:15px}
+#kind{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#kind button{min-height:44px;padding:0 14px;border-radius:22px;font-size:15px;color:var(--soft)}#kind button[aria-pressed=true]{background:var(--fill);color:var(--ink);font-weight:600}
+ol{margin:10px 0 0;padding-left:20px}ol li{padding:4px 0}
+@media(max-width:800px){#v-chat .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-chat" hidden><div class="cols"><div class="card"><h2>WhatsApp message</h2><div id="kind"></div><p id="msg"></p><div class="acts"><a class="btn go" id="wa" target="_blank" rel="noopener">Open in WhatsApp</a><button class="btn" id="copy">Copy</button></div></div>
+<div class="card"><h2>Schedule it to send itself</h2><ol><li>Open the message in WhatsApp and pick your group chat.</li><li>Press and hold the send button.</li><li>Choose Monday morning.</li></ol><p class="soft" style="margin-top:12px">WhatsApp can schedule up to 14 days ahead, so you can line up this week and next week in one go.</p></div></div></section>
+</main>
+<script>
+// firebase.js fills this in once the house code is accepted.
+window.house=(()=>{let ok;const p=new Promise(r=>ok=r);return{ok,use:async n=>{const h=await p;return h[n]??null}}})();
+</script>
+<script type="module" src="firebase.js"></script>
+<script>
+{
+// Week 1 starts on this Monday. Change it to restart the rotation.
+const START='2026-12-21',LINK=location.origin+location.pathname.replace(/index\.html$/,''),YES=4,EVERY=3;
+const P=[{id:'navya',n:'Navya',up:1},{id:'chloe',n:'Chloe',up:0},{id:'emily',n:'Emily',up:1},{id:'alea',n:'Alea',up:0},{id:'tiara',n:'Tiara',up:1},{id:'ridz',n:'Ridz',up:0}];
+// Each task is [label, times a week (.5 is every 2 weeks), what done looks like, its how-to guide]. Slots 0 and 3 always hold one person from each floor.
+const BATH=[['Clean toilet',1,'Bowl, under the rim, seat, handle and base.','toilet'],['Wipe sink and mirror',2,'No toothpaste, hair or water spots.','bsink'],['Scrub bathtub',.5,'Tub, walls and taps, with no ring or soap film.','tub'],['Sweep up hair and empty bin',1,'Clear floor and drain, with a new bin bag in.','bfloor'],['Mop floor',.5,'Sweep first, then mop to the door.','mop']];
+const BG='Keep the bathroom fresh for everyone on your floor.';
+const J=[{n:'Bathroom',g:BG,t:BATH},
+ {n:'Living room clean',g:'Keep the floor and surfaces free of dust and crumbs.',t:[['Vacuum',2,'The whole floor, including corners and around the sofa.','vac'],['Dust windowsill, TV dock and TV',1,'Use a dry cloth on the TV screen.','dust']]},
+ {n:'Living room tidy',g:'A quick reset each day, so anyone can walk in and sit down.',t:[['Fold blankets on the dog bed',7,'All folded, none on the floor.','tidy'],['Make the sofa look presentable',7,'Cushions straight, crumbs and clothes off.','tidy'],['Put chairs and stray stuff away',7,'Chairs back in place, nothing left lying around.','tidy']]},
+ {n:'Bathroom',g:BG,t:BATH},
+ {n:'Kitchen daily',g:'Everyone wakes up to clear counters and a clean sink.',t:[['Wipe down counters',7,'Clear crumbs and spills, including around the hob.','counter'],['Clean sink',2,'Scrub the basin and tap, and empty the drain.','ksink']]},
+ {n:'Kitchen clean',g:'The deeper kitchen cleaning that daily wiping misses.',t:[['Clean hob grates',1,'Lift them off, wash them and wipe underneath.','hob'],['Clean microwave',1,'Inside walls, plate and door.','micro']]}];
+const H=[
+ ['Bathroom',[
+  ['toilet','Clean the toilet','Weekly','10 min','Toilet cleaner, toilet brush, bleach-free disinfectant, paper towels, gloves',['Squirt toilet cleaner under the rim so it runs down the bowl. Leave it for the time on the bottle.','Scrub the bowl with the brush, especially under the rim, then flush.','Only after flushing, spray the handle, lid, both sides of the seat and the outside with disinfectant. Leave it wet for the time on the label, then wipe.','Wipe the floor around the base, where hair and drips collect.','Throw the paper towels in the bin, not the toilet.']],
+  ['bsink','Wipe the sink and mirror','Twice a week','5 min','Bathroom spray, cloth, glass cleaner',['Move everything off the counter.','Spray and wipe the taps, basin and counter. Get the toothpaste off.','Pull any hair out of the drain.','Spray the mirror and wipe it with a dry cloth so it does not streak.','Put everything back.']],
+  ['bfloor','Sweep up hair and empty the bin','Weekly','5 min','Broom or vacuum, bin bag',['Pick up the bath mat and shake it outside.','Sweep or vacuum the whole floor, including behind the toilet and the corners.','Pull the hair out of the tub drain and put it in the bin.','Tie up the bin bag, take it out and put in a new one.']],
+  ['tub','Scrub the bathtub','Every 2 weeks','15 min','Bathroom cleaner, sponge or scrub brush, gloves',['Take out the bottles and clear hair from the drain.','Open the door or run the fan. Wet the tub and spray the tub, walls and taps.','Leave it for the time on the bottle.','Scrub from the top down. Spend longest on the ring around the tub.','Rinse until it is not slippery, then put the bottles back.']],
+  ['mop','Mop the floor','Every 2 weeks','10 min','Mop, bucket, floor cleaner',['Sweep first, or you will just push wet hair around.','Mix floor cleaner with warm water, using the amount on the bottle.','Wring the mop until it is damp, not dripping.','Start in the far corner and mop your way to the door.','Let it dry before the mat goes back. Empty the bucket and rinse the mop.']]]],
+ ['Kitchen',[
+  ['dish','Run and unload the dishwasher','Daily, everyone','10 min','Dishwasher tablet or powder',['Load your own dishes, and check that nothing blocks the spinning arms.','Add dishwasher detergent. Never use dish soap, because it foams out over the floor.','Start it at night, once it is mostly full, and tap "I ran it" on the This week tab.','In the morning, empty the bottom rack first so drips do not land on dry plates.','Put everything away so people can load it again, then tap "I unloaded it".']],
+  ['counter','Wipe down the counters','Daily','5 min','Kitchen spray, clean cloth',['Move things out of the way instead of wiping around them.','Sweep crumbs into your hand or the bin, not onto the floor.','Spray and wipe the counters, and around the hob once it is cool.','Rinse the cloth and hang it up to dry.']],
+  ['ksink','Clean the sink','Twice a week','5 min','Dish soap, sponge',['Clear out any dishes and food scraps.','Scrub the basin, the taps and around the edges with soap.','Empty the drain strainer into the bin and scrub it.','Rinse and wipe dry.']],
+  ['hob','Clean the hob grates','Weekly','20 min','Dish soap, scrubbing sponge, cloth',['Make sure everything is off and completely cool.','Lift off the grates and soak them in hot, soapy water for 10 minutes.','Wipe the surface underneath. Keep water out of the burner holes.','Scrub, rinse and fully dry the grates, then put them back.']],
+  ['micro','Clean the microwave','Weekly','5 min','Bowl of water, cloth, dish soap',['Heat a bowl of water with a wooden spoon in it for 2 minutes. Leave the door shut for 2 more so the steam loosens the mess.','Take the bowl out carefully, because it will be hot.','Wash the glass plate in the sink.','Wipe the inside walls, roof and door, then put the plate back.']],
+  ['fridge','Clear out and wipe the fridge','Weekly, everyone','5 min each','Bin bag, cloth, dish soap',['Go through your own food and throw out anything mouldy or expired.','Wipe the space your food sits in with warm, soapy water.','See something nobody has claimed? Ask in the group chat before you bin it.','Take the bag out straight away so it does not smell.','Tap "I\'ve done my part" on the This week tab.']]]],
+ ['Living room',[
+  ['vac','Vacuum','Twice a week','10 min','Vacuum',['Pick up cables, socks and anything small first.','Go over the whole floor slowly, including the corners.','Do around and under the edges of the sofa and the dog bed.','Empty the vacuum if it is full.']],
+  ['dust','Dust the windowsill, TV dock and TV','Weekly','5 min','Damp cloth, dry soft cloth',['Do this before vacuuming, because dust falls on the floor.','Move things and wipe under them with the damp cloth.','Wipe the TV screen gently with the dry cloth. Do not spray anything on it.']],
+  ['tidy','Daily tidy','Daily','5 min','Nothing',['Fold the blankets and put them on the dog bed.','Straighten the sofa cushions and brush off crumbs.','Push the chairs back in.','Take cups and plates to the kitchen, and put stray things away.']]]],
+ ['Trash',[
+  ['trash','Take the trash out','Everyone, when full','5 min','New bin bag',['If the lid does not close, it is full.','Tie the bag and carry it to the outside bin.','Put in a new bag. This is the step people forget.','Tap "I took the trash out" on the This week tab.']],
+  ['wheel','Wheel the bins','Weekly, 2 people','5 min','Nothing',['Out: take every bin to the curb the night before pickup.','In: bring them all back on pickup day, once they are empty.']]]]];
+const altOn=(n,w)=>n!==.5||w%2===0,FREQ=n=>n===7?'Daily':n===2?'Twice a week':n===.5?'Every 2 weeks':'Weekly';
+const due=s=>J[s].t.some(t=>t[1]===7)?'Tick daily tasks each day. They turn red the next day.'+(J[s].t.some(t=>t[1]===2)?' Sink: first by Thursday, second by Sunday night.':''):J[s].t.some(t=>t[1]===2)?'First round by Thursday, everything by Sunday night.':'Done by Sunday night.';
+// Taking the trash out is shared by everyone. The two lightest jobs also wheel the bins.
+const CREW=[[5,'Wheels bins out','out'],[1,'Wheels bins in','in']];
+const G=['Take out and wash the fridge shelves','Clean the oven and cupboard fronts','Vacuum under the sofa and cushions','Mop the kitchen and living room','Scrub shower tiles in both bathrooms','Wipe doors, switches and stairs'];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],TABS=[['week','This week'],['how','How to'],['plan','Rotation'],['fair','Fairness'],['chat','WhatsApp']];
+const $=i=>document.getElementById(i),by=id=>P.find(p=>p.id===id),mod=(a,b)=>((a%b)+b)%b,DAY=864e5;
+const utc=s=>{const[y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)};
+const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
+const cur=()=>Math.max(0,Math.floor((today()-utc(START))/DAY/7)),at=w=>utc(START)+w*7*DAY,key=w=>new Date(at(w)).toISOString().slice(0,10),idx=k=>Math.round((utc(k)-utc(START))/DAY/7);
+const di=w=>Math.floor((today()-at(w))/DAY); // 0 is Monday; above 6 means the week is over
+const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),range=w=>fmt(at(w))+' to '+fmt(at(w)+6*DAY);
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let view=cur(),me=by(store('chore-me'))?.id||null,tab=TABS.some(t=>t[0]===store('chore-tab'))?store('chore-tab'):'week',kind=0,db=null,ready=false,canWrite=true,open=new Set(),pickup=null;
+const D={ticks:{},swaps:{},trash:{},votes:{},group:{},settings:{}},chain={};
+
+const base=w=>J.map((_,s)=>P[mod(s-w,6)].id);
+const okOrder=o=>Array.isArray(o)&&o.length===6&&P.every(p=>o.includes(p.id));
+const order=w=>{const o=D.swaps[key(w)]?.order;return okOrder(o)?o:base(w)};
+const job=(w,s)=>s%3?J[s].n:(by(base(w)[s]).up?'Upstairs':'Downstairs')+' bathroom';
+const T=(w,s)=>D.ticks[key(w)+'_'+s]?.t||{};
+const who=(w,s,i,b)=>by(T(w,s)[i+'_'+b]);
+const late=(w,n,b)=>{const d=di(w);return n===7?b<d:n===2&&b===0?d>3:d>6};
+const each=(w,s,f)=>J[s].t.forEach(([l,n],i)=>{if(altOn(n,w))for(let b=0;b<n;b++)f(i,b,n)});
+const tally=(w,s)=>{let d=0,all=0,m=0;each(w,s,(i,b,n)=>{all++;if(who(w,s,i,b))d++;else if(late(w,n,b))m++});return{d,all,m}};
+const runs=w=>Object.entries(D.trash).filter(([,r])=>!r.kind&&r.week===key(w)&&by(r.by));
+const dish=w=>Object.entries(D.trash).filter(([,r])=>(r.kind==='ran'||r.kind==='unloaded')&&by(r.by)&&(w===undefined||r.week===key(w))).sort((a,b)=>b[1].at-a[1].at);
+// Behind on trash: nothing this week or last, from Friday of week 2 on.
+const noRun=(w,id)=>w>0&&di(w)>3&&![w,w-1].some(x=>runs(x).some(([,r])=>r.by===id));
+const lastRun=id=>Math.max(0,...Object.values(D.trash).filter(r=>!r.kind&&r.by===id).map(r=>+r.at||0));
+const wheel=(w,k)=>by(D.ticks[key(w)+'_w']?.t?.[k]);
+const wheelLate=(w,k)=>!wheel(w,k)&&di(w)>(pickup===null?6:k==='in'?pickup:mod(pickup-1,7));
+const wheelWhen=k=>pickup===null?(k==='out'?'Night before pickup':'After pickup'):k==='out'?DAYS[mod(pickup-1,7)]+' night':DAYS[pickup];
+const slack=w=>{const n={};if(!ready)return n;const o=order(w);
+ o.forEach((id,s)=>{const m=tally(w,s).m;if(m)(n[id]??=[]).push(m+(m===1?' chore':' chores')+' missed')});
+ P.forEach(p=>{if(noRun(w,p.id))(n[p.id]??=[]).push('no trash run in 2 weeks')});CREW.forEach(([s,,k])=>{if(wheelLate(w,k))(n[o[s]]??=[]).push('bins not wheeled '+k)});if(di(w)>3)P.forEach(p=>{if(!dish(w).some(([,r])=>r.by===p.id))(n[p.id]??=[]).push('no dishwasher turn')});if(di(w)>6)P.forEach(p=>{if(!fr1(w,p.id))(n[p.id]??=[]).push('fridge not cleared')});return n};
+const gd=(w,i)=>by(D.group[key(w)+'_'+i]?.by),gdone=w=>G.every((_,i)=>gd(w,i));
+const fr1=(w,p)=>D.group[key(w)+'_f_'+p]?.by===p;
+const last=w=>{let x=-1;Object.values(D.group).forEach(g=>{const i=idx(g.week);if(i<w&&i>x&&gdone(i))x=i});return x};
+const vote=(w,p)=>D.votes[key(w)+'_'+p]?.yes,yes=w=>P.filter(p=>vote(w,p.id)===true).length;
+const gon=w=>yes(w)>=YES?'voted':w-last(w)>=EVERY?'due':'';
+
+const av=(p,x='')=>`<span class="av ${p.id}" ${x}>${p.n[0]}</span>`;
+const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const say=t=>{$('note').textContent=t};
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
+const box=(id,label,w,txt,miss,lock)=>`<button class="box ${w?'on '+w.id:miss?'miss':''}" id="${id}" aria-pressed="${!!w}" aria-label="${label}${w?', done by '+w.n:miss?', missed':''}" title="${w?'Done by '+w.n:miss?'Missed':label}" ${lock?'disabled':''}><i>${w?CHECK:txt}</i></button>`;
+let dirty=false;
+function render(){
+ if(document.activeElement?.tagName==='SELECT'){dirty=true;return}dirty=false;
+ const f=document.activeElement?.id,w=view,c=cur(),o=order(w),lock=!db||!ready||!canWrite,tl=lock||w>c;
+ $('dates').textContent=range(w);$('when').textContent=w===c?(today()<at(0)?'Starts tomorrow'.replace('tomorrow',at(0)-today()===DAY?'tomorrow':fmt(at(0))):'This week'):w===c+1?'Next week':w===c-1?'Last week':'Week '+(w+1);$('prev').disabled=w<=0;
+ put('you','<span class="soft">You are</span>'+P.map(p=>`<button class="${p.id}" id="me-${p.id}" aria-pressed="${p.id===me}">${p.n}</button>`).join(''));
+ put('tabs',TABS.map(([k,n])=>`<button role="tab" id="tab-${k}" aria-selected="${k===tab}">${n}</button>`).join(''));
+ TABS.forEach(([k])=>$('v-'+k).hidden=k!==tab);
+ const sl=slack(w);
+ put('miss',Object.keys(sl).length?'<b>Falling behind</b>'+P.filter(p=>sl[p.id]).map(p=>`<span>${p.n}: ${sl[p.id].join(', ')}</span>`).join('<span aria-hidden="true">·</span>'):'');
+ const b0=base(w),list=o.map((id,s)=>[id,s]).sort((a,b)=>(b[0]===me)-(a[0]===me));
+ put('jobs',list.map(([id,s])=>{const p=by(id),t=tally(w,s);return `<details id="d${s}" class="${id}" ${id===me!==open.has(w+'_'+s)?'open':''}><summary>${av(p)}<span><b>${job(w,s)}</b><span class="soft">${p.n}${id===me?' (you)':''}</span></span><span class="st">${t.m?`<span class="tag bad">${t.m} missed</span>`:t.d===t.all?'<span class="tag p">Done</span>':t.d+' of '+t.all}</span></summary><div class="in"><div class="goal"><p>${J[s].g}</p><p class="soft">${due(s)}</p></div>`+
+  J[s].t.map(([l,n,h,gid],i)=>!altOn(n,w)?'':`<div class="task ${n===7?'daily':''}"><div>${l} <span class="tag">${FREQ(n)}</span><span class="soft how">${h} <button class="hb" id="how-${gid}-${s}${i}" aria-label="How to: ${l}">How to</button></span></div><div class="boxes">${Array.from({length:Math.ceil(n)},(_,b)=>box(`t${s}_${i}_${b}`,l+(n===7?', '+DAYS[b]:n===2?`, time ${b+1}`:''),who(w,s,i,b),n===7?DAYS[b][0]:n===2?b+1:'',late(w,n,b)&&ready,tl)).join('')}</div></div>`).join('')+
+  `${s%3===0&&w%2?`<p class="soft off">No bathtub or mopping this week. They're next due the week of ${fmt(at(w+1))}.</p>`:''}<div class="swap"><select id="swap${s}" aria-label="Swap ${p.n}'s job" ${lock?'disabled':''}><option value="">Swap this week with…</option>${o.map((x,r)=>r===s?'':`<option value="${r}">${by(x).n}, ${job(w,r).toLowerCase()}</option>`).join('')}</select>${b0[s]!==id?`<span class="soft">Swapped from ${by(b0[s]).n}</span><button class="btn" id="undo${s}" ${lock?'disabled':''}>Undo swaps</button>`:''}</div></div></details>`}).join(''));
+ const rs=runs(w),n=id=>rs.filter(([,r])=>r.by===id).length,ls=[...rs].sort((a,b)=>b[1].at-a[1].at)[0]?.[1],up=[...P].sort((a,b)=>lastRun(a.id)-lastRun(b.id))[0];
+ put('trash',`<div class="head"><h2>Trash</h2>${w===c&&ready&&Object.values(D.trash).some(r=>!r.kind)?`<span class="tag p ${up.id}">Next up: ${up.n}</span>`:''}</div><p class="soft">Everyone shares this. When it's full, take it out and put a new bag in. Everyone should do it at least once every two weeks. <button class="hb" id="how-trash-9">How to</button></p><div class="votes">${P.map(p=>{const x=n(p.id);return `<span class="${x?'':'none'}">${av(p)}${x?x+(x===1?' run':' runs'):ready&&noRun(w,p.id)?'<b style="color:var(--bad);font-weight:500">None</b>':'–'}</span>`}).join('')}</div>${ls?`<p class="soft" style="margin-top:12px">Last out: ${by(ls.by).n}, ${new Date(ls.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}</p>`:''}<div class="acts"><button class="btn go" id="run" ${tl||w<c?'disabled':''}>I took the trash out</button>${me&&n(me)&&w===c?`<button class="btn" id="unrun" ${lock?'disabled':''}>Undo</button>`:''}</div>
+  <p style="margin:18px 0 8px;font-weight:600">Wheeling the bins</p>`+
+  CREW.map(([s,l,k])=>{const p=by(o[s]),d=wheel(w,k);return `<div class="row">${av(p)}<div>${p.n}<br><span class="soft">${l}, ${wheelWhen(k).replace(/^(Night|After)/,a=>a.toLowerCase())}</span></div>${box('w'+k,l,d,'',ready&&wheelLate(w,k),tl)}</div>`}).join('')+
+  `<div class="row" style="padding-bottom:0"><div class="soft">Pickup day</div><select id="pickup" ${lock?'disabled':''} aria-label="Pickup day"><option value="">Not set</option>${DAYS.map((d,i)=>`<option value="${i}" ${i===pickup?'selected':''}>${d}</option>`).join('')}</select></div>`);
+ const ds=dish(w),dl=dish()[0]?.[1],un=dl?.kind==='ran',dn=id=>ds.filter(([,r])=>r.by===id).length;
+ put('dish',`<div class="head"><h2>Dishwasher</h2>${w===c&&dl?`<span class="tag p ${un?'tiara':'emily'}">${un?'Needs unloading':'Empty, ready to load'}</span>`:''}</div><p class="soft">Everyone loads their own dishes and takes at least one turn a week, by Thursday. Run it at night, unload it in the morning. <button class="hb" id="how-dish-9">How to</button></p><div class="votes">${P.map(p=>{const x=dn(p.id);return `<span class="${x?'':'none'}">${av(p)}${x?x+(x===1?' turn':' turns'):ready&&di(w)>3?'<b style="color:var(--bad);font-weight:500">None</b>':'–'}</span>`}).join('')}</div>${w===c&&dl?`<p class="soft" style="margin-top:12px">${un?'Run':'Unloaded'} by ${by(dl.by).n}, ${new Date(dl.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}</p>`:''}<div class="acts"><button class="btn ${un?'':'go'}" id="dran" ${tl||w<c?'disabled':''}>I ran it</button><button class="btn ${un?'go':''}" id="dun" ${tl||w<c?'disabled':''}>I unloaded it</button>${me&&dn(me)&&w===c?`<button class="btn" id="dundo" ${lock?'disabled':''}>Undo</button>`:''}</div>`);
+ const fn=P.filter(p=>fr1(w,p.id)).length;
+ put('fridge',`<div class="head"><h2>Fridge</h2><span class="tag ${fn===6?'p emily':ready&&di(w)>6?'bad':''}">${fn===6?'Done':fn+' of 6'}</span></div><p class="soft">Everyone clears out their own old food and wipes their space by Sunday night. <button class="hb" id="how-fridge-9">How to</button></p><div class="votes">${P.map(p=>{const x=fr1(w,p.id);return `<span class="${x?'':'none'}">${av(p)}${x?'Done':'–'}</span>`}).join('')}</div><div class="acts"><button class="btn ${me&&fr1(w,me)?'':'go'}" id="fridgeme" aria-pressed="${!!me&&fr1(w,me)}" ${tl?'disabled':''}>${me&&fr1(w,me)?'Undo my part':"I've done my part"}</button></div>`);
+ const g=gon(w),y=yes(w),l=last(w),mine=me?vote(w,me):undefined;
+ put('group',`<div class="head"><h2>Group clean</h2>${gdone(w)?'<span class="tag p emily">Done</span>':g?'<span class="tag p chloe">On this week</span>':''}</div>`+
+  (g||gdone(w)?`<p class="soft">${g==='voted'?y+' of 6 voted yes. ':g==='due'?(l<0?'It is due by week 3. ':'It has been '+(w-l)+' weeks since the last one. '):''}${gdone(w)?'All six jobs are done.':'Everyone takes one job.'}</p><div style="margin-top:10px">${G.map((x,i)=>{const p=P[mod(i-w,6)];return `<div class="row">${av(p)}<div>${x}<br><span class="soft">${p.n}</span></div>${box('g'+i,x,gd(w,i),'',false,tl)}</div>`}).join('')}</div>`
+  :`<p class="soft">Does the house need one this week? ${YES} yes votes and it's on. Otherwise the next one is the week of ${fmt(at(l+EVERY))}.</p>`)+
+  (g==='due'||gdone(w)?'':`<div class="votes">${P.map(p=>{const v=vote(w,p.id);return `<span class="${v===undefined?'none':''}">${av(p)}${v===undefined?'–':v?'Yes':'No'}</span>`}).join('')}</div><div class="acts"><button class="btn ${mine===true?'go':''}" id="yes" aria-pressed="${mine===true}" ${tl||w<c?'disabled':''}>Yes, we need one</button><button class="btn ${mine===false?'go':''}" id="no" aria-pressed="${mine===false}" ${tl||w<c?'disabled':''}>Not this week</button></div>`));
+ put('guide',H.map(([a,l])=>`<div><h2>${a}</h2><div class="list">${l.map(([id,n,f,t,need,st])=>`<details id="h-${id}"><summary><span><b>${n}</b><span class="soft">About ${t}</span></span><span class="tag">${f}</span></summary><div class="in"><p class="soft need">You need: ${need.toLowerCase()==='nothing'?'nothing':need[0].toLowerCase()+need.slice(1)}</p><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`).join('')}</div></div>`).join(''));
+ const W=[0,1,2,3,4,5].map(i=>w+i);
+ put('plan',`<table><thead><tr><th>Person</th>${W.map(x=>`<th>${x===c?'This week':fmt(at(x))}</th>`).join('')}</tr></thead><tbody>${P.map(p=>`<tr><td>${av(p)}${p.n}</td>${W.map(x=>{const s=order(x).indexOf(p.id),k=CREW.find(z=>z[0]===s);return `<td class="${x===c?'now':''}">${job(x,s)}${k?`<span class="crew">Wheel bins ${k[2]}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`);
+ const fr=(n,x)=>[...new Set(J.flatMap(j=>j.t.filter(t=>t[1]===n).map(t=>t[0])))].concat(x);
+ put('freq',[['Every day',fr(7,['Run and unload the dishwasher (everyone)','Take the trash out when full (everyone)'])],['Twice a week',fr(2,[])],['Once a week',fr(1,['Clear out and wipe the fridge (everyone)','Wheel bins out and in'])],['Every 2 weeks',fr(.5,[])],['Group clean, every 2 to 3 weeks',G]].map(([h,a])=>`<div><h2>${h}</h2><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''));
+ const F=P.map(p=>({p,d:0,r:0,w:0,m:0})),z=id=>F.find(q=>q.p.id===id);
+ for(let x=Math.max(0,c-5);x<=c;x++){const q=order(x);q.forEach((id,s)=>{each(x,s,(i,b)=>{const v=who(x,s,i,b);if(v)z(v.id).d++});if(ready)z(id).m+=tally(x,s).m});['out','in'].forEach(k=>{const v=wheel(x,k);if(v)z(v.id).d++});G.forEach((_,i)=>{const v=gd(x,i);if(v)z(v.id).d++});P.forEach(p=>{if(fr1(x,p.id))z(p.id).d++;else if(ready&&di(x)>6)z(p.id).m++});runs(x).forEach(([,r])=>z(r.by).r++);dish(x).forEach(([,r])=>z(r.by).w++)}
+ const top=Math.max(1,...F.map(q=>q.d));
+ put('fair',`<table><thead><tr><th>Person</th><th colspan="2">Chores done</th><th>Trash runs</th><th>Dishwasher</th><th>Missed</th></tr></thead><tbody>${F.sort((a,b)=>b.d-a.d).map(q=>`<tr class="${q.p.id}"><td>${av(q.p)}${q.p.n}</td><td style="width:40%"><div class="bar"><i style="width:${q.d/top*100}%"></i></div></td><td>${q.d}</td><td class="n">${q.r}</td><td class="n">${q.w}</td><td class="n">${q.m?`<span class="tag bad">${q.m}</span>`:0}</td></tr>`).join('')}</tbody></table>`);
+ put('kind',['This week','Next week','Nudge now'].map((x,i)=>`<button id="k${i}" aria-pressed="${i===kind}">${x}</button>`).join(''));
+ const m=text(kind);$('msg').textContent=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m);
+ if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true});
+}
+function text(k){
+ const c=cur(),w=c+(k===1?1:0),o=order(w);
+ if(k===2){const s=slack(c),a=P.filter(p=>s[p.id]);return a.length?'*Chore check-in*\n'+a.map(p=>`${p.n}: ${s[p.id].join(', ')}`).join('\n')+'\n\nTick off what you\'ve done: '+LINK:'*Chore check-in*\nEveryone is on track, thank you!\n\n'+LINK}
+ const g=gon(w);
+ return `*Chores, ${range(w)}*\n`+o.map((id,s)=>`${by(id).n}: ${job(w,s).toLowerCase()}`).join('\n')+`\n\n*Wheeling the bins*\nOut (${wheelWhen('out').toLowerCase().replace(/^\w+day/,a=>a[0].toUpperCase()+a.slice(1))}): ${by(o[CREW[0][0]]).n}\nIn (${wheelWhen('in').toLowerCase().replace(/^\w+day/,a=>a[0].toUpperCase()+a.slice(1))}): ${by(o[CREW[1][0]]).n}\n\n*Everyone:* take the trash out when it's full, take a dishwasher turn by Thursday, and clear your old food out of the fridge by Sunday.\n\n`+(gdone(w)?'Group clean is done, thank you!':g?'*Group clean is on this week.* What day works?':'Do we need a group clean this week? Vote and tick chores here:')+'\n'+LINK}
+
+const save=(p,fn)=>chain[p]=(chain[p]||Promise.resolve()).then(fn).then(()=>say('')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;render();say(VIEW)}else say('That did not save. Check your connection and try again.')});
+const VIEW='Saving was refused. Check the database rules.';
+const tick=(id,k)=>{const old=D.ticks[id],v=by(old?.t?.[k])?null:me;save('ticks/'+id,()=>D.ticks[id]?db.doc('ticks/'+id).update({t:{[k]:v}}):db.doc('ticks/'+id).set({week:key(view),t:{[k]:v}}))};
+document.querySelector('main').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;const id=b.id,k=key(view);let m;
+ if(id==='prev'||id==='next'){view=Math.max(0,view+(id==='next'?1:-1));return render()}
+ if(id.startsWith('me-')){me=id.slice(3);open.clear();store('chore-me',me);if(ready&&canWrite)say('');return render()}
+ if(id.startsWith('tab-')){tab=id.slice(4);store('chore-tab',tab);return render()}
+ if(id.startsWith('how-')){const g=id.split('-')[1];tab='how';store('chore-tab',tab);render();document.querySelectorAll('#guide details').forEach(d=>d.open=d.id==='h-'+g);$('h-'+g).scrollIntoView({block:'center'});return}
+ if(m=id.match(/^k(\d)$/)){kind=+m[1];return render()}
+ if(id==='copy'){navigator.clipboard.writeText($('msg').textContent).then(()=>say('Copied. Paste it into the group chat.'),()=>say('Copying was blocked. Select the message and copy it by hand.'));return}
+ if(id.startsWith('undo'))return save('swaps/'+k,()=>db.doc('swaps/'+k).delete());
+ if(!me){say('Tap your name first, so it counts for you.');$('you').scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(m=id.match(/^t(\d)_(\d_\d)$/))return tick(k+'_'+m[1],m[2]);
+ if(m=id.match(/^w(out|in)$/))return tick(k+'_w',m[1]);
+ if(m=id.match(/^g(\d)$/)){const p='group/'+k+'_'+m[1],i=+m[1],on=gd(view,i);return save(p,()=>on?db.doc(p).delete():db.doc(p).set({week:k,i,by:me}))}
+ if(id==='fridgeme'){const p='group/'+k+'_f_'+me,on=fr1(view,me);return save(p,()=>on?db.doc(p).delete():db.doc(p).set({week:k,i:'f',by:me}))}
+ if(id==='yes'||id==='no'){const p='votes/'+k+'_'+me,v=id==='yes',same=vote(view,me)===v;return save(p,()=>same?db.doc(p).delete():db.doc(p).set({week:k,person:me,yes:v}))}
+ if(id==='dran'||id==='dun'){b.disabled=true;const d=db.collection('trash').doc();return save('trash',()=>d.set({week:k,by:me,at:Date.now(),kind:id==='dran'?'ran':'unloaded'}))}
+ if(id==='dundo'){const x=dish(view).find(([,r])=>r.by===me);if(x)save('trash',()=>db.doc('trash/'+x[0]).delete());return}
+ if(id==='run'){b.disabled=true;const d=db.collection('trash').doc();return save('trash',()=>d.set({week:k,by:me,at:Date.now()}))}
+ if(id==='unrun'){const r=runs(view).filter(([,r])=>r.by===me).sort((a,b)=>b[1].at-a[1].at)[0];if(r)save('trash',()=>db.doc('trash/'+r[0]).delete())}
+};
+// Remember which cards were opened or closed by hand.
+$('jobs').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s)return;e.preventDefault();const k=view+'_'+s.parentNode.id.slice(1);open.has(k)?open.delete(k):open.add(k);render()});
+document.addEventListener('change',e=>{const t=e.target,v=t.value,k=key(view);if(t.tagName!=='SELECT')return;t.blur();
+ if(t.id==='pickup')save('settings/main',()=>db.doc('settings/main').set({pickup:v===''?null:+v}));
+ else if(v!==''){const s=+t.id.slice(4),o=[...order(view)];[o[s],o[v]]=[o[v],o[s]];$('jobs')._h='';save('swaps/'+k,()=>db.doc('swaps/'+k).set({order:o}))}});
+document.addEventListener('focusout',()=>setTimeout(()=>dirty&&render()));
+
+render();
+(async()=>{
+ const use=n=>window.house?.use?window.house.use(n).catch(()=>null):Promise.resolve(null);
+ const slow=setTimeout(()=>{if(!ready)say('Ticks have not loaded yet. The jobs below follow the usual rotation.')},10000);
+ db=await use('db');
+ if(!db){clearTimeout(slow);render();return say('Enter the house code to vote, tick chores and see swaps.')}
+ const got=new Set(),fail=()=>{clearTimeout(slow);ready=false;render();say('Ticks can\'t load right now. The jobs below follow the usual rotation.')};
+ const since=key(Math.max(0,cur()-26));
+ for(const n of Object.keys(D)){const q=n==='swaps'||n==='settings'?db.collection(n):db.collection(n).where('week','>=',since);
+  q.onSnapshot(s=>{D[n]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(n==='settings'){const p=D.settings.main?.pickup;pickup=Number.isInteger(p)&&p>=0&&p<7?p:null}
+   if(!s.metadata.fromCache)got.add(n);if(got.size===6&&!ready){ready=true;clearTimeout(slow);say(!canWrite?VIEW:me?'':'Tap your name to start.')}render()},fail)}
+ const u=await use('user'),w=u?await u.can('data.write').catch(()=>null):null;if(w===false){canWrite=false;render();say(VIEW)}
+})();
+let day=today();setInterval(()=>{if(today()!==day){const c=cur();day=today();if(view===c-1)view=c;render()}},60000);
+}
+</script>
+</body>
+</html>
