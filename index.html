@@ -57,6 +57,7 @@ header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:s
 #tabs{display:flex;gap:2px;background:var(--fill);border-radius:12px;padding:3px;margin:18px 0 0;max-width:620px}
 #tabs button{flex:1 1 auto;white-space:nowrap;min-height:40px;border-radius:9px;font-size:15px;font-weight:500;color:var(--soft)}
 #tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0000001f}
+#note.err{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px}.box:disabled{opacity:.45}
 #note{font-size:15px;color:var(--soft);margin:12px 0;min-height:1.5em}
 </style>
 <header><h1>House chores</h1>
@@ -200,7 +201,7 @@ const gon=w=>yes(w)>=YES?'voted':w-last(w)>=EVERY?'due':'';
 
 const av=(p,x='')=>`<span class="av ${p.id}" ${x}>${p.n[0]}</span>`;
 const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const say=t=>{$('note').textContent=t};
+const say=(t,bad)=>{$('note').textContent=t;$('note').classList.toggle('err',!!bad)};
 const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
 const box=(id,label,w,txt,miss,lock)=>`<button class="box ${w?'on '+w.id:miss?'miss':''}" id="${id}" aria-pressed="${!!w}" aria-label="${label}${w?', done by '+w.n:miss?', missed':''}" title="${w?'Done by '+w.n:miss?'Missed':label}" ${lock?'disabled':''}><i>${w?CHECK:txt}</i></button>`;
 let dirty=false;
@@ -287,10 +288,10 @@ document.addEventListener('focusout',()=>setTimeout(()=>dirty&&render()));
 render();
 (async()=>{
  const use=n=>window.house?.use?window.house.use(n).catch(()=>null):Promise.resolve(null);
- const slow=setTimeout(()=>{if(!ready)say('Ticks have not loaded yet. The jobs below follow the usual rotation.')},10000);
+ const slow=setTimeout(()=>{if(!ready)say('Buttons are off until the shared data loads. Check your connection, then refresh.',1)},10000);
  db=await use('db');
  if(!db){clearTimeout(slow);render();return say("Can't reach the shared data. Refresh to try again.")}
- const got=new Set(),fail=()=>{clearTimeout(slow);ready=false;render();say('Ticks can\'t load right now. The jobs below follow the usual rotation.')};
+ const got=new Set(),fail=e=>{clearTimeout(slow);ready=false;render();say(e?.code==='permission-denied'?'Buttons are off: Firebase is blocking access. Publish the latest firestore.rules in the Firebase console, then refresh.':'Buttons are off because the shared data can\'t load. Check your connection and refresh.',1)};
  const since=key(Math.max(0,cur()-26));
  for(const n of Object.keys(D)){const q=n==='swaps'||n==='settings'?db.collection(n):db.collection(n).where('week','>=',since);
   q.onSnapshot(s=>{D[n]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(n==='settings'){const p=D.settings.main?.pickup;pickup=Number.isInteger(p)&&p>=0&&p<7?p:null}
