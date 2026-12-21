@@ -28,7 +28,7 @@ GitHub shows the site's address on that page once it's live.
 
 ## Changing things
 
-- **When week 1 starts:** pick a Monday on the Manage tab. Until then the site runs in practice mode.
-- **Personal links:** copy them from the Manage tab. `?me=navya` opens the site as Navya. Adding a housemate also needs a `manifest-name.webmanifest` file.
+- **When week 1 starts:** pick a Monday under Settings > Manage. Until then the site runs in practice mode.
+- **Personal links:** copy them from Settings > Manage. `?me=navya` opens the site as Navya. Adding a housemate also needs a `manifest-name.webmanifest` file.
 - **Chores and guides:** the `J`, `BATH`, `G` and `H` lists in `index.html`.
-- **Who sees the Manage tab:** `ADMIN` in `index.html`.
+- **Who sees Manage:** `ADMIN` in `index.html`.
